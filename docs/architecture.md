@@ -1,0 +1,163 @@
+# tsd-healer 架构设计
+
+## 一、总体架构：范围裁剪 + 三级漏斗
+
+```
+┌────────────────────────────────────────────────────────────┐
+│                        CLI (clap)                           │
+│   scan / detect / probe / repair(P2) / watch(P3)           │
+├────────────────────────────────────────────────────────────┤
+│  L0 范围裁剪      ScopeFilter                              │
+│  （零 IO）        黑白名单 + 应用画像 + .IPGSD 红线过滤      │
+├────────────────────────────────────────────────────────────┤
+│  L1 魔数初筛      MagicProbe          ── 16B pread          │
+│  （便宜，并行）   %TSD-Header-###% 实锤 → confirmed-cipher  │
+├────────────────────────────────────────────────────────────┤
+│  L2 熵抽验        EntropySampler       ── 3×4KB 采样读      │
+│  （中成本）       头明文的大文件抽中段，高熵无结构 → suspect │
+├────────────────────────────────────────────────────────────┤
+│  L3 双通道确认    DualChannelVerify    ── 全文件哈希比对     │
+│  （贵，批量）     rust读 vs python受信读 → confirmed-partial │
+├────────────────────────────────────────────────────────────┤
+│  分类器          Classifier                                  │
+│                  git文件/包资产/应用数据/构建产物/孤立 → 通道 │
+├────────────────────────────────────────────────────────────┤
+│  报告            Reporter（JSON + 控制台摘要）               │
+└────────────────────────────────────────────────────────────┘
+```
+
+**漏斗数据流**（以 D:\workspace 10 万文件为例）：
+
+```
+100,000 文件
+  └─ L0 裁剪后 ~80,000（排除 .git 对象、缓存）
+      └─ L1 命中魔数 ~50（密文实锤，直接出结果）
+      └─ L1 头明文的大文件 ~2,000 进入 L2
+          └─ L2 高熵可疑 ~100 进入 L3
+              └─ L3 哈希分歧 < 20 → confirmed-partial
+```
+
+## 二、关键设计决策
+
+### 2.1 为什么 L1 用 pread(16B) 而不是整文件读
+
+TSD 魔数固定在文件头 16 字节（`%TSD-Header-###%`）。16B 预读是页缓存友好的
+最小 IO 单元，10 万文件也只产生 10 万次 4KB 以内的读，rayon 并行下秒级完成。
+
+### 2.2 为什么需要 L2（头明文≠全文件明文）
+
+2026-11-25 zcode 事件实测：db.sqlite 头部是正常 `SQLite format 3` 明文，数据页
+全密文。L1 会漏掉这类「部分密文态」。L2 对**头部正常的大文件**（>64KB 的
+sqlite/db/json/log 类）抽样段 3 个偏移（25%/50%/75%）各 4KB：
+
+- 计算 Shannon 熵 + 结构特征（可打印字符比、零字节比）
+- 熵 > 7.2/byte 且可打印比 < 5% 且已知明文魔数不匹配 → `suspect`
+- **suspect 不是结论**，必须 L3 确认，避免对压缩文件/媒体文件误报
+
+### 2.3 L3 双通道：为什么以及怎么做
+
+「部分密文」的唯一实锤判据：**同一文件，受信进程与非受信进程读到的字节不同**。
+
+- 通道 A（非受信，几乎总是）：Rust 自身读全文件 → SHA-256
+- 通道 B（受信，需探测）：`python -c` 读全文件 → SHA-256（stdout 回传）
+- 哈希一致 → `plaintext`；分歧 → `confirmed-partial`
+- **批量优化**：一次 python 子进程对多个文件连续哈希（stdin 传清单，stdout 逐行
+  回 `path\tsha256`），摊薄进程启动开销
+
+**通道受信状态自探测（probe 三步法，运行时动态执行）**：
+1. 取已知密文样本（如 zcode 密文备份件）
+2. Rust 读其头部：`%TSD` → Rust 当前非受信（正常态，可当通道 A）
+3. python 读其头部：明文魔数 → python 当前受信（可当通道 B）
+   - 若 python 也读到 `%TSD` → python 也非受信 → 本轮无法做 L3，报 unknown
+4. 反向用已知明文样本验证无「读篡改」
+探测结果写入报告头部，L3 开始前必须探测成功，否则降级跳过 L3。
+
+### 2.4 python 调用契约（跨进程边界）
+
+```text
+tsd-healer 启动 python 子进程：
+  stdin : 每行一个绝对路径
+  stdout: 每行 "OK\t<path>\t<sha256-hex>" 或 "ERR\t<path>\t<reason>"
+```
+
+python 脚本内嵌在 Rust 二进制（`include_str!`），运行时落到临时目录执行，
+避免依赖外部脚本文件（脚本本身可能被 TSD 毒化——闭环保真）。
+
+### 2.5 并行模型
+
+- L0/L1/L2：`rayon` 数据并行，work-stealing，IO 与 CPU 天然混合负载
+- L3：文件级并行，但 python 子进程**单实例串行喂清单**（避免并发 python
+  各自探测受信态的竞态——受信状态是进程属性，串行单进程语义最可控）
+- 跨级流水：L1 命中的密文实锤文件直接收结果，不阻塞漏斗推进
+
+### 2.6 修复路由（P2 实装，P1 先输出预判）
+
+```
+文件判定为密文
+  ├─ 在 git 仓库且被 track ──────────→ 通道 A：git show 真值
+  ├─ 路径含 node_modules/<pkg>/ ────→ 通道 B：registry tarball
+  ├─ 路径含 site-packages/<pkg>/ ───→ 通道 C：RECORD 哈希
+  ├─ 应用数据目录（.zcode 等）+ 数据库/配置扩展名 → 通道 D：受信读+pwsh落盘
+  ├─ 构建产物目录（out/dist/.next）─→ 通道 E：管道转写/重建
+  └─ 其余 ────────────────────────→ 通道 F：只报告
+```
+
+通道 D 修复管线（已在 2026-11-25 zcode db 实战全流程验证）：
+
+```
+进程/锁检查 → python 受信读明文 → 内存中验头（拦 %TSD → base64 降级重传）
+→ 原文件改名 .tsd-healer-bak-<ts> → pwsh WriteAllBytes 稳定落盘
+→ 双通道哈希复验 → 20s 延迟复验（防异步回加密）→ 报告
+```
+
+### 2.7 安全护栏（代码级强制，不可绕过）
+
+| # | 护栏 | 实现位置 |
+|---|---|---|
+| 1 | `.IPGSD` 路径硬过滤，永不读 | ScopeFilter + 单测 |
+| 2 | P1 全程只读（唯一写操作=报告文件） | scan 命令代码路径 |
+| 3 | 修复前原文件只改名备份 | repair 通道公共前置 |
+| 4 | 产物落盘前验头 | 通道 D 管线硬编码 |
+| 5 | 锁定文件跳过不强解锁 | 修复前置检查 |
+| 6 | DLP 拒绝重试 3 次 | IO 层统一重试 |
+| 7 | 全事件 JSON 留痕 | Reporter |
+
+## 三、模块划分（P1）
+
+```
+src/
+├── main.rs        CLI 入口（clap）：scan/detect/probe
+├── scope.rs       L0 范围裁剪：黑白名单、应用画像、.IPGSD 红线
+├── magic.rs       L1 魔数探测：16B pread + %TSD-Header 判定
+├── entropy.rs     L2 熵抽验：3×4KB 采样 + Shannon 熵 + 结构特征
+├── dual.rs        L3 双通道确认：python 契约 + 哈希比对 + 三步探测
+├── classify.rs    分类器：修复通道预判（A-F）
+├── report.rs      JSON 报告 + 控制台摘要
+└── walk.rs        目录遍历（jwalk 并行 + 大小/类型早退）
+```
+
+依赖策略：运行时依赖压缩到 `clap / jwalk / rayon / sha2 / serde+serde_json /
+sysinfo`，全部纯 Rust 无 C 依赖，`cargo install --path .` 一步到位。
+
+## 四、数据结构（报告 schema 摘要）
+
+```jsonc
+{
+  "meta": { "started": "...", "finished": "...", "duration_secs": 12.3,
+            "channel_probe": { "rust_trusted": false, "python_trusted": true } },
+  "summary": { "scanned": 80214, "skipped": 19786,
+               "confirmed_cipher": 3, "confirmed_partial": 1,
+               "suspect": 2, "plaintext": 80208, "unknown": 0 },
+  "findings": [
+    { "path": "...", "verdict": "confirmed-cipher", "size": 142331392,
+      "classify": { "channel": "D", "reason": "app-data/.zcode sqlite" },
+      "evidence": { "magic_offset0": "%TSD-Header-###%" } }
+  ]
+}
+```
+
+## 五、性能与正确性验收
+
+- 正确性：阳性样本（zcode 密文备份件）判 `confirmed-cipher`；阴性样本（修复后
+  明文 db.sqlite）判 `plaintext`；`.IPGSD` 路径不出现在任何扫描结果
+- 性能：见 plan.md §3.3 预算表，P1 交付时附实测数据

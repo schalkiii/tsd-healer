@@ -1,0 +1,4516 @@
+{
+  "meta": {
+    "started": "2026-11-25 09:16:30+08:00",
+    "finished": "2026-11-25 09:16:30+08:00",
+    "duration_secs": 0.5905402,
+    "paths": [
+      "D:/workspace/skills"
+    ],
+    "channel_probe": {
+      "rust_trusted": false,
+      "python_trusted": true,
+      "error": null
+    }
+  },
+  "summary": {
+    "scanned": 2607,
+    "skipped_scope": 2755,
+    "forbidden_skipped": 0,
+    "read_errors": 0,
+    "confirmed_cipher": 374,
+    "confirmed_partial": 0,
+    "suspect": 0,
+    "plaintext": 2233,
+    "unknown": 0
+  },
+  "findings": [
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\format.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00000.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00001.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00002.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00003.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00004.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00005.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00006.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00007.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00008.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00009.json",
+      "verdict": "confirmed-cipher",
+      "size": 94208,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00010.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00011.json",
+      "verdict": "confirmed-cipher",
+      "size": 258048,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00013.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00014.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00015.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00016.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00017.json",
+      "verdict": "confirmed-cipher",
+      "size": 90112,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00018.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00019.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00020.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00021.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00022.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00023.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00024.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00025.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00026.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00027.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00028.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00029.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00030.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00031.json",
+      "verdict": "confirmed-cipher",
+      "size": 77824,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00032.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00033.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00034.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00035.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00036.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00037.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00038.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00039.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00040.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00041.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00042.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00043.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00044.json",
+      "verdict": "confirmed-cipher",
+      "size": 73728,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00045.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00046.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00047.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00048.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00049.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00050.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00051.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00052.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00053.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00054.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00055.json",
+      "verdict": "confirmed-cipher",
+      "size": 102400,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00056.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00057.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00058.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00059.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00060.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00061.json",
+      "verdict": "confirmed-cipher",
+      "size": 122880,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00062.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00063.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00064.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00065.json",
+      "verdict": "confirmed-cipher",
+      "size": 118784,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00066.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00067.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00069.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00070.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00071.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00072.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00073.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00074.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00075.json",
+      "verdict": "confirmed-cipher",
+      "size": 131072,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00076.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00077.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00078.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00079.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00080.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00081.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00082.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00083.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00084.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00085.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00086.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00087.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00088.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00089.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00090.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00091.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00092.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00093.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00094.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00095.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00096.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00097.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00098.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00099.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00100.json",
+      "verdict": "confirmed-cipher",
+      "size": 94208,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00101.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00102.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00103.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00104.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00105.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00106.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00107.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00108.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00109.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00110.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00111.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00112.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00113.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00114.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00115.json",
+      "verdict": "confirmed-cipher",
+      "size": 98304,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00116.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00117.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00118.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00119.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00120.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00121.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00122.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00123.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00124.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00125.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00126.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00127.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00128.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00129.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00130.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00131.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00132.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00133.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00134.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00135.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00136.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00137.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00138.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00139.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00140.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00141.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00142.json",
+      "verdict": "confirmed-cipher",
+      "size": 126976,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00143.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00144.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00145.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00146.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00147.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00148.json",
+      "verdict": "confirmed-cipher",
+      "size": 77824,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00149.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00150.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00151.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00152.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00153.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00154.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00155.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00156.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00157.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00158.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00159.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00160.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00161.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00162.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00163.json",
+      "verdict": "confirmed-cipher",
+      "size": 86016,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00164.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00165.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00166.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00168.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00169.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00170.json",
+      "verdict": "confirmed-cipher",
+      "size": 94208,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00171.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00172.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00173.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00174.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00175.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00176.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00177.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00178.json",
+      "verdict": "confirmed-cipher",
+      "size": 106496,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00179.json",
+      "verdict": "confirmed-cipher",
+      "size": 110592,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00180.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00181.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00182.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00183.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00184.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00185.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00186.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00187.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00188.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00189.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00190.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00191.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00192.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00193.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00194.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00195.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00196.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00197.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00198.json",
+      "verdict": "confirmed-cipher",
+      "size": 151552,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00199.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00200.json",
+      "verdict": "confirmed-cipher",
+      "size": 73728,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00201.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00202.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00203.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00204.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00205.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00206.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00207.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00208.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00209.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00210.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00211.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00212.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00213.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00214.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00215.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00216.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00217.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00218.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00219.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00220.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00221.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00222.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00223.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00224.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00225.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00226.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00227.json",
+      "verdict": "confirmed-cipher",
+      "size": 237568,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00228.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00229.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00230.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00231.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00232.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00233.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00234.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00235.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00236.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00237.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00238.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00239.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00240.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00241.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00242.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00243.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00244.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00245.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00246.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00247.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00248.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00249.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00250.json",
+      "verdict": "confirmed-cipher",
+      "size": 77824,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00251.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00252.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00253.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00254.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00255.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00256.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00258.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00259.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00260.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00261.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00262.json",
+      "verdict": "confirmed-cipher",
+      "size": 102400,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00263.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00264.json",
+      "verdict": "confirmed-cipher",
+      "size": 94208,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00265.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00266.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00267.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00268.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00269.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00270.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00271.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00272.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00273.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00274.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00275.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00276.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00277.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00278.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00279.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00280.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00281.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00282.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00283.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00284.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00285.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00286.json",
+      "verdict": "confirmed-cipher",
+      "size": 110592,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00287.json",
+      "verdict": "confirmed-cipher",
+      "size": 86016,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00288.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00289.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00290.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00291.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00292.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00293.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00294.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00295.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00296.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00297.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00298.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00299.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00300.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00301.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00302.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00303.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00304.json",
+      "verdict": "confirmed-cipher",
+      "size": 94208,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00305.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00306.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00307.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00308.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00309.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00310.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00311.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00312.json",
+      "verdict": "confirmed-cipher",
+      "size": 106496,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00314.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00316.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00317.json",
+      "verdict": "confirmed-cipher",
+      "size": 81920,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00318.json",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00319.json",
+      "verdict": "confirmed-cipher",
+      "size": 73728,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00320.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00321.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00322.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00323.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00324.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00325.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00326.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00327.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00328.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00329.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00330.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00331.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00332.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00333.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00334.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00335.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00337.json",
+      "verdict": "confirmed-cipher",
+      "size": 53248,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00338.json",
+      "verdict": "confirmed-cipher",
+      "size": 57344,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00339.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00340.json",
+      "verdict": "confirmed-cipher",
+      "size": 61440,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00341.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00342.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00343.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00344.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00345.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00346.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00347.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00348.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00349.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00350.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00351.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00352.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00353.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00354.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00355.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00356.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00357.json",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00358.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00359.json",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00360.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00361.json",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00362.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00363.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00364.json",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00365.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00366.json",
+      "verdict": "confirmed-cipher",
+      "size": 36864,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00367.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00368.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00369.json",
+      "verdict": "confirmed-cipher",
+      "size": 45056,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00370.json",
+      "verdict": "confirmed-cipher",
+      "size": 40960,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00371.json",
+      "verdict": "confirmed-cipher",
+      "size": 77824,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00372.json",
+      "verdict": "confirmed-cipher",
+      "size": 131072,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00374.json",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00375.json",
+      "verdict": "confirmed-cipher",
+      "size": 65536,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\shards\\bucket-00376.json",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\.dsh-project-memory\\watch.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\hooks\\pre-commit",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\hooks\\pre-push",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:/workspace/skills\\ides\\codebuddy\\rules\\Lint清理规则.mdc",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    }
+  ]
+}

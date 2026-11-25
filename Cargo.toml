@@ -1,0 +1,19 @@
+[package]
+name = "tsd-healer"
+version = "0.1.0"
+edition = "2021"
+description = "TSD transparent-encryption cipher-file detector and healer (local machine only)"
+license = "SEE LICENSE IN README.md"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+jwalk = "0.8"
+rayon = "1"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
