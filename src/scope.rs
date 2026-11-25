@@ -28,6 +28,7 @@ pub const APP_DATA_DIRS: &[&str] = &[
 pub const BUILD_DIR_NAMES: &[&str] = &["out", "dist", "build", ".next", "target", "release"];
 
 /// 包管理目录名。
+#[allow(dead_code)]
 pub const PKG_DIR_NAMES: &[&str] = &["node_modules", "site-packages", ".venv", "venv"];
 
 /// L0 裁剪决策。

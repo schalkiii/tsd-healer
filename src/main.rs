@@ -8,6 +8,7 @@ mod detect;
 mod dual;
 mod entropy;
 mod magic;
+mod repair;
 mod report;
 mod scan;
 mod scope;
@@ -43,6 +44,9 @@ enum Command {
         /// 跳过 L3 双通道确认（只做 L1+L2，快但可能有未确认的 suspect）
         #[arg(long)]
         no_dual: bool,
+        /// 扫描后自动修复密文实锤/部分密文文件（备份 + 验头 + 延迟复验）
+        #[arg(long)]
+        repair: bool,
     },
     /// 单文件诊断：三级漏斗全走一遍，输出判定与证据
     Detect {
@@ -54,13 +58,22 @@ enum Command {
     Probe {
         sample: PathBuf,
     },
+    /// 修复指定文件（自动按分类选通道；只支持 git show / trusted-relay）
+    Repair {
+        /// 要修复的文件（可多个）
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        /// 跳过延迟复验（默认修复后延迟 20s 抽查防异步回加密）
+        #[arg(long)]
+        no_delay_check: bool,
+    },
 }
 
 fn main() {
     let cli = Cli::parse();
     let code = match cli.command {
-        Command::Scan { paths, report, cipher_sample, no_dual } => {
-            scan::run(&paths, &report, cipher_sample, no_dual)
+        Command::Scan { paths, report, cipher_sample, no_dual, repair } => {
+            scan::run(&paths, &report, cipher_sample, no_dual, repair)
         }
         Command::Detect { file, cipher_sample } => detect::run(&file, cipher_sample),
         Command::Probe { sample } => {
@@ -72,6 +85,41 @@ fn main() {
             println!("L3 双通道可用: {}", p.l3_possible());
             0
         }
+        Command::Repair { files, no_delay_check } => repair_cmd(files, no_delay_check),
     };
     std::process::exit(code);
+}
+
+fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool) -> i32 {
+    println!("修复 {} 个文件", files.len());
+    let mut results = Vec::new();
+    for f in &files {
+        let channel = classify::classify(f).channel;
+        println!("[repair] {} → 通道 {:?}", f.display(), channel);
+        let r = repair::repair_one(f, channel);
+        println!("  结果: {:?}{}", r.outcome, r.detail.as_ref().map(|d| format!(" ({d})")).unwrap_or_default());
+        results.push(r);
+    }
+
+    // 延迟复验
+    if !no_delay_check {
+        let repaired = results.iter().filter(|r| r.outcome == repair::RepairOutcome::Repaired).count();
+        if repaired > 0 {
+            println!("[delay] 等待 20s 后复验 {} 个已修复文件（防异步回加密）…", repaired);
+            std::thread::sleep(std::time::Duration::from_secs(20));
+            let checks = repair::delayed_recheck(&results);
+            let bad = checks.iter().filter(|(_, ok)| !*ok).count();
+            if bad == 0 {
+                println!("[delay] 全部 {} 个文件复验通过，仍为明文", checks.len());
+            } else {
+                eprintln!("[delay] ⚠ {bad} 个文件疑似被回加密：");
+                for (p, _ok) in checks.iter().filter(|(_, ok)| !*ok) {
+                    eprintln!("   RE-ENCRYPTED: {p}");
+                }
+            }
+        }
+    }
+
+    let failed = results.iter().filter(|r| r.outcome != repair::RepairOutcome::Repaired).count();
+    if failed == 0 { 0 } else { 1 }
 }

@@ -20,6 +20,7 @@ pub enum MagicVerdict {
 
 /// 常见明文文件头类型（用于报告可读性 + L2 触发条件）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum HeadKind {
     Sqlite,
     Json,

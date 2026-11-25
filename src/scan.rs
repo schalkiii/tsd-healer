@@ -17,7 +17,13 @@ use crate::walk;
 pub const DEFAULT_CIPHER_SAMPLE: &str =
     r"C:\Users\qi.shao\.zcode\cli\db\db.sqlite.agentctx-bak-20261125-crypt";
 
-pub fn run(paths: &[PathBuf], report_path: &Path, cipher_sample: Option<PathBuf>, no_dual: bool) -> i32 {
+pub fn run(
+    paths: &[PathBuf],
+    report_path: &Path,
+    cipher_sample: Option<PathBuf>,
+    no_dual: bool,
+    repair: bool,
+) -> i32 {
     let started = Instant::now();
     let sample = cipher_sample.unwrap_or_else(|| PathBuf::from(DEFAULT_CIPHER_SAMPLE));
 
@@ -181,6 +187,63 @@ pub fn run(paths: &[PathBuf], report_path: &Path, cipher_sample: Option<PathBuf>
     let non_plain = findings.len() as u64;
     plaintext_total += walk_stats.files_scanned.saturating_sub(non_plain + confirmed_partial_check(&findings));
 
+    // ── 修复阶段（--repair）：对密文实锤/部分密文逐个修复（在 report 构建
+    //    之前执行，借用而非移动 findings）──
+    let mut repair_stats: Option<(usize, usize)> = None;
+    if repair {
+        let targets: Vec<&Finding> = findings
+            .iter()
+            .filter(|f| {
+                f.verdict == Verdict::ConfirmedCipher || f.verdict == Verdict::ConfirmedPartial
+            })
+            .collect();
+        if targets.is_empty() {
+            println!("[repair] 无需修复的文件");
+            repair_stats = Some((0, 0));
+        } else {
+            println!("[repair] 开始修复 {} 个密文文件 …", targets.len());
+            let mut repaired = 0usize;
+            let mut failed = 0usize;
+            for f in &targets {
+                let p = PathBuf::from(&f.path);
+                let ch = f.classify.as_ref().map(|c| c.channel).unwrap_or(crate::classify::RepairChannel::ReportOnly);
+                let r = crate::repair::repair_one(&p, ch);
+                match r.outcome {
+                    crate::repair::RepairOutcome::Repaired => repaired += 1,
+                    crate::repair::RepairOutcome::Unsupported => {} // P3 通道跳过不计失败
+                    _ => {
+                        failed += 1;
+                        eprintln!("  ✗ {}: {:?} {}", f.path, r.outcome, r.detail.unwrap_or_default());
+                    }
+                }
+            }
+            println!("[repair] 完成：修复 {} / 失败 {}", repaired, failed);
+
+            // 延迟复验（抽查防异步回加密）
+            if repaired > 0 {
+                println!("[repair] 20s 延迟复验 …");
+                std::thread::sleep(std::time::Duration::from_secs(20));
+                let mut bad = 0;
+                for f in &targets {
+                    let p = PathBuf::from(&f.path);
+                    if crate::magic::read_head(&p)
+                        .map(|h| h.len() >= 16 && &h[..16] == crate::scope::TSD_MAGIC.as_slice())
+                        .unwrap_or(false)
+                    {
+                        bad += 1;
+                        eprintln!("  ⚠ 疑似被回加密: {}", f.path);
+                    }
+                }
+                if bad == 0 {
+                    println!("[repair] 延迟复验全部通过，无回加密");
+                } else {
+                    eprintln!("[repair] ⚠ {bad} 个文件疑似被回加密，需人工检查");
+                }
+            }
+            repair_stats = Some((repaired, failed));
+        }
+    }
+
     let report = Report {
         meta: Meta {
             started: human_now(started),
@@ -204,6 +267,9 @@ pub fn run(paths: &[PathBuf], report_path: &Path, cipher_sample: Option<PathBuf>
     };
 
     report.print_console_summary();
+    if let Some((repaired, failed)) = repair_stats {
+        println!("  修复统计     : 成功 {repaired} / 失败 {failed}");
+    }
     match report.write_json(report_path) {
         Ok(_) => println!("\nJSON 报告: {}", report_path.display()),
         Err(e) => eprintln!("写报告失败: {e}"),

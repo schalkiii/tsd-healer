@@ -6,6 +6,7 @@ use std::path::Path;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
+#[allow(dead_code)]
 pub enum Verdict {
     /// 密文实锤（头部 %TSD-Header）
     ConfirmedCipher,
