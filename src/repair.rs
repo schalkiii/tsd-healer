@@ -9,8 +9,50 @@
 //! 6. P2 只在 --repair 时写文件，默认 scan 仍然只读
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+/// python 受信读的超时秒数（DLP 锁挂起保护）。
+const PYTHON_READ_TIMEOUT_SECS: u64 = 15;
+
+/// 带超时的 python -c 执行：成功返回 stdout，超时/失败/非零退出返回 None。
+/// 超时会 kill 子进程（不残留挂死的 python）。
+fn run_python_capture_timeout(code: &str, timeout_secs: u64) -> Option<String> {
+    let mut child = Command::new("python")
+        .arg("-c")
+        .arg(code)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(timeout_secs);
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => break,
+            Ok(None) => {
+                if std::time::Instant::now() > deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return None; // timed out
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            Err(_) => return None,
+        }
+    }
+    // 读完 stdout 再确认退出码
+    let mut out = String::new();
+    if let Some(mut so) = child.stdout.take() {
+        use std::io::Read;
+        so.read_to_string(&mut out).ok()?;
+    }
+    let status = child.wait().ok()?;
+    if status.success() {
+        Some(out.trim().to_string())
+    } else {
+        None
+    }
+}
 
 use crate::classify::RepairChannel;
 use crate::magic;
@@ -193,7 +235,6 @@ fn repair_via_git(path: &Path, r: RepairResult) -> RepairResult {
 /// stdout 管道传输不受落盘状态影响）。
 fn repair_via_relay(path: &Path, r: RepairResult) -> RepairResult {
     // 探测 python 受信态：先用已知密文样本验 python 读到明文
-    // （repair 场景一般由 scan 流程传入已探测结果；单文件修复这里独立探测）
     let sample = PathBuf::from(crate::scan::DEFAULT_CIPHER_SAMPLE);
     if sample.exists() {
         let probe = crate::dual::probe_channels(&sample);
@@ -206,22 +247,23 @@ fn repair_via_relay(path: &Path, r: RepairResult) -> RepairResult {
         }
     }
 
-    // python 受信读全文，base64 回传
+    // python 受信读全文，base64 回传；带超时（DLP 锁会挂死读——
+    // 2026-11-25 bucket-00326 实测挂 20 分钟，必须防护）
     let code = format!(
         "import base64,sys\nf=open(r'{}','rb')\nd=f.read()\nf.close()\nsys.stdout.write(base64.b64encode(d).decode())",
         path.display()
     );
-    let out = Command::new("python").arg("-c").arg(&code).output();
-    let b64 = match out {
-        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
-        _ => {
+    let b64 = match run_python_capture_timeout(&code, PYTHON_READ_TIMEOUT_SECS) {
+        Some(s) => s,
+        None => {
             return RepairResult {
                 outcome: RepairOutcome::Failed,
-                detail: Some("python read failed".into()),
+                detail: Some(format!("python read failed or timed out ({}s)", PYTHON_READ_TIMEOUT_SECS)),
                 ..r
             }
         }
     };
+
     let truth = match b64_decode(&b64) {
         Some(t) => t,
         None => {
@@ -326,7 +368,8 @@ fn b64_decode(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// 延迟复验（防 TSD 异步回加密）：抽查 repaired 文件的头部。
+/// 延迟复验（防 TSD 异步回加密）：只抽查**修复成功**的文件头部
+/// （失败的文件本来就没动过，不是回加密——2026-11-26 批量修复实测曾误报）。
 pub fn delayed_recheck(repaired: &[RepairResult]) -> Vec<(String, bool)> {
     repaired
         .iter()

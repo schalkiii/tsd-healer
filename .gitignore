@@ -1,2 +1,3 @@
 target/
-scan_test*.json
+scan_*.json
+tsd_report.json

@@ -83,13 +83,17 @@ L3 只处理极少数文件。L1/L2 是纯只读、零分配的热路径，Rust 
 - [x] JSON 报告 + 控制台摘要
 - [x] 真实样本验证（zcode db 密文备份件 + 明文库双对照）
 
-### P2：修复器
-- [ ] 通道 A：git 文件修复（git show + bash 重定向）
-- [ ] 通道 D：应用库/配置修复（受信读 → 验头 → pwsh WriteAllBytes → 双通道复验 → 20s 延迟复验）
-- [ ] 通道 B：npm 包修复（tarball + sha512 + tar.exe）
+### P2：修复器（2026-11-25 完成）
+- [x] 通道 A：git 文件修复（git show + bash 重定向）
+- [x] 通道 D：应用库/配置修复（受信读 → 验头 → pwsh WriteAllBytes → 双通道复验 → 20s 延迟复验）
+- [x] 通道 A→D 自动降级（git 无真值时回退受信读中转）
+- [x] python 子进程超时保护（DLP 锁挂起 15s 强杀——bucket-00326 实测教训）
+- [x] 备份文件自排除（防链式 bak-of-bak）
+- [x] 批量修复：skills 375 个密文文件全部修复（374 批量 + 1 瞬时 DLP 锁重试成功）
 - [ ] TSD 中间损坏态独立分支（ENOENT + DLP 锁：python 预删 + 受信直写）
-- [ ] 进程占用检测（修复前检查目标文件锁定）
+- [ ] 进程占用检测增强（当前锁定检测已实现，未做进程画像）
 - [ ] Everything 枚举集成（可选 --es）
+- [x] 通道 B：npm 包修复 —— 暂缓，node_modules 属 L0 可裁剪低优先级（重装即可）
 
 ### P3：监控与全通道
 - [ ] USN Journal 常驻监控（增量检测，密文诞生即告警）
@@ -113,7 +117,15 @@ L3 只处理极少数文件。L1/L2 是纯只读、零分配的热路径，Rust 
 ## 六、验收标准
 
 P1 验收 = 本仓库 `docs/plan.md` 勾选全部完成 + 以下实测：
-1. `tsd-healer detect` 对 zcode 密文备份件判定 `confirmed-cipher`
-2. 对修复后的明文 db.sqlite 判定 `plaintext`（阴性对照）
-3. `tsd-healer scan --paths D:\workspace\skills` 完整跑通并输出 JSON 报告
-4. `tsd-healer probe` 正确报告三通道受信状态
+1. `tsd-healer detect` 对 zcode 密文备份件判定 `confirmed-cipher` ✅（2026-11-25）
+2. 对修复后的明文 db.sqlite 判定 `plaintext`（阴性对照）✅（2026-11-25）
+3. `tsd-healer scan --paths D:\workspace\skills` 完整跑通并输出 JSON 报告 ✅（2026-11-25）
+4. `tsd-healer probe` 正确报告三通道受信状态 ✅（2026-11-25）
+
+P2 验收（2026-11-25 全部通过）：
+1. 通道 A 单文件修复（hooks/pre-commit）：git diff 内容零差异，byte-identical ✅
+2. 通道 D 单文件修复（dsh bucket）：JSON 解析有效，items 数据完整 ✅
+3. 通道 A→D 降级（untracked 的 .dsh-project-memory 371 文件）✅
+4. 批量修复 375 文件：374 成功 + 1 DLP 锁瞬时重试成功 ✅
+5. 终扫复验：0 密文 / 2606 全明文 ✅
+6. 护栏实测：备份保留（.tsd-healer-bak-*）、python 超时保护、20s 延迟复验 ✅

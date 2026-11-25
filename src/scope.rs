@@ -62,6 +62,12 @@ pub fn decide(p: &Path, is_dir: bool) -> ScopeDecision {
         }
     }
 
+    // 本工具自己的备份文件跳过：备份是密文原件的改名，再扫会命中、再修会
+    // 产生 bak-of-bak 链式备份（2026-11-25 批量修复实测）
+    if lower.contains(".tsd-healer-bak-") {
+        return ScopeDecision::Skip;
+    }
+
     if is_dir {
         // 目录级裁剪：git 内部对象由 git 自管；缓存无价值
         match lower.as_str() {
@@ -151,6 +157,18 @@ mod tests {
         assert_eq!(decide(Path::new("a/db.sqlite"), false), ScopeDecision::Scan);
         assert_eq!(decide(Path::new("a/main.rs"), false), ScopeDecision::Scan);
         assert_eq!(decide(Path::new("a/config.json"), false), ScopeDecision::Scan);
+    }
+
+    #[test]
+    fn skips_healer_backups() {
+        assert_eq!(
+            decide(Path::new("a/format.json.tsd-healer-bak-1795599990"), false),
+            ScopeDecision::Skip
+        );
+        assert_eq!(
+            decide(Path::new("a/bak.tsd-healer-bak-123.tsd-healer-bak-456"), false),
+            ScopeDecision::Skip
+        );
     }
 
     #[test]

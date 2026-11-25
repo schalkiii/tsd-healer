@@ -204,12 +204,16 @@ pub fn run(
             println!("[repair] 开始修复 {} 个密文文件 …", targets.len());
             let mut repaired = 0usize;
             let mut failed = 0usize;
+            let mut repaired_paths: Vec<String> = Vec::new();
             for f in &targets {
                 let p = PathBuf::from(&f.path);
                 let ch = f.classify.as_ref().map(|c| c.channel).unwrap_or(crate::classify::RepairChannel::ReportOnly);
                 let r = crate::repair::repair_one(&p, ch);
                 match r.outcome {
-                    crate::repair::RepairOutcome::Repaired => repaired += 1,
+                    crate::repair::RepairOutcome::Repaired => {
+                        repaired += 1;
+                        repaired_paths.push(f.path.clone());
+                    }
                     crate::repair::RepairOutcome::Unsupported => {} // P3 通道跳过不计失败
                     _ => {
                         failed += 1;
@@ -219,19 +223,19 @@ pub fn run(
             }
             println!("[repair] 完成：修复 {} / 失败 {}", repaired, failed);
 
-            // 延迟复验（抽查防异步回加密）
-            if repaired > 0 {
-                println!("[repair] 20s 延迟复验 …");
+            // 延迟复验（只查修复成功的；失败的文件未动，非回加密）
+            if !repaired_paths.is_empty() {
+                println!("[repair] 20s 延迟复验 {} 个已修复文件 …", repaired_paths.len());
                 std::thread::sleep(std::time::Duration::from_secs(20));
                 let mut bad = 0;
-                for f in &targets {
-                    let p = PathBuf::from(&f.path);
+                for path in &repaired_paths {
+                    let p = PathBuf::from(path);
                     if crate::magic::read_head(&p)
                         .map(|h| h.len() >= 16 && &h[..16] == crate::scope::TSD_MAGIC.as_slice())
                         .unwrap_or(false)
                     {
                         bad += 1;
-                        eprintln!("  ⚠ 疑似被回加密: {}", f.path);
+                        eprintln!("  ⚠ 疑似被回加密: {path}");
                     }
                 }
                 if bad == 0 {
