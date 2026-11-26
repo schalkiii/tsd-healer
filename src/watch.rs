@@ -19,7 +19,17 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-const STATE_FILE: &str = ".tsd-healer-state.json";
+const STATE_FILE_NAME: &str = ".tsd-healer-state.json";
+
+/// 状态文件绝对路径：与二进制同目录（current_exe），失败回退 temp_dir。
+/// 固定位置保证不同 CWD 启动的 watch 共享同一 checkpoint（增量连续性前提）。
+fn state_file_path() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .map(|p| p.parent().map(|d| d.to_path_buf()).unwrap_or_else(|| p.clone()))
+        .unwrap_or_else(std::env::temp_dir)
+        .join(STATE_FILE_NAME)
+}
 
 #[derive(Serialize, Deserialize, Default)]
 struct WatchState {
@@ -31,7 +41,7 @@ struct WatchState {
 
 /// watch 主循环。返回退出码（Ctrl-C 优雅退出 = 0）。
 pub fn run(paths: &[PathBuf], interval_secs: u64, do_repair: bool) -> i32 {
-    let state_path = PathBuf::from(STATE_FILE);
+    let state_path = state_file_path();
     let mut state = load_state(&state_path);
     if state.checkpoint == 0 {
         // 首轮：checkpoint = now，跳过历史文件（历史由 scan 全盘负责）

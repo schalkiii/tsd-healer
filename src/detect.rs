@@ -84,34 +84,12 @@ pub fn run(file: &Path, cipher_sample: Option<std::path::PathBuf>) -> i32 {
         return 1;
     }
 
-    // python 单文件哈希（路径经 stdin 传递，防 -c 拼接注入）
+    // python 单文件哈希：路径经 stdin 传递（防 -c 拼接注入），带 15s 超时
+    // （DLP 锁挂死防护——与 repair/verify 通道同一纪律）
     let code = "import hashlib,sys\np=sys.stdin.readline().rstrip(chr(10)+chr(13))\nh=hashlib.sha256()\nwith open(p,'rb') as f:\n while True:\n  b=f.read(1<<20)\n  if not b: break\n  h.update(b)\nprint(h.hexdigest())";
-    let py: Option<String> = {
-        use std::io::Write as _;
-        use std::process::{Command, Stdio};
-        match Command::new("python")
-            .arg("-c")
-            .arg(code)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-        {
-            Ok(mut child) => {
-                {
-                    let stdin = child.stdin.as_mut().unwrap();
-                    let _ = writeln!(stdin, "{}", file.display());
-                }
-                match child.wait_with_output() {
-                    Ok(o) if o.status.success() => normalize(
-                        String::from_utf8_lossy(&o.stdout).trim().to_string(),
-                    ),
-                    _ => None,
-                }
-            }
-            Err(_) => None,
-        }
-    };
+    let py: Option<String> =
+        crate::repair::run_python_stdin_public(code, &format!("{}\n", file.display()), 15)
+            .and_then(normalize);
     match (rust_sha256(file), py) {
         (Ok(rh), Some(ph)) if rh != ph => {
             println!("rust   sha256: {rh}");

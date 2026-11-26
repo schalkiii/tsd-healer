@@ -229,7 +229,6 @@ fn repair_batch_cmd(
     let mut total_ok = 0usize;
     let mut total_fail = 0usize;
     let mut total_locked = 0usize;
-    let mut repaired_paths: Vec<String> = Vec::new();
     for chunk in batch.chunks(2000) {
         let t0 = std::time::Instant::now();
         let r = repair::repair_batch(chunk);
@@ -284,6 +283,5 @@ fn repair_batch_cmd(
         }
     }
 
-    let _ = &mut repaired_paths;
     if total_fail == 0 { 0 } else { 1 }
 }

@@ -15,48 +15,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// python 受信读的超时秒数（DLP 锁挂起保护）。
 const PYTHON_READ_TIMEOUT_SECS: u64 = 15;
 
-/// 带超时的 python -c 执行：成功返回 stdout，超时/失败/非零退出返回 None。
-/// 超时会 kill 子进程（不残留挂死的 python）。
-fn run_python_capture_timeout(code: &str, timeout_secs: u64) -> Option<String> {
-    let mut child = Command::new("python")
-        .arg("-c")
-        .arg(code)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .ok()?;
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(timeout_secs);
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) => {
-                if std::time::Instant::now() > deadline {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    return None; // timed out
-                }
-                std::thread::sleep(std::time::Duration::from_millis(100));
-            }
-            Err(_) => return None,
-        }
-    }
-    // 读完 stdout 再确认退出码
-    let mut out = String::new();
-    if let Some(mut so) = child.stdout.take() {
-        use std::io::Read;
-        so.read_to_string(&mut out).ok()?;
-    }
-    let status = child.wait().ok()?;
-    if status.success() {
-        Some(out.trim().to_string())
-    } else {
-        None
-    }
-}
-
-/// 供 verify.rs 复用的 python 执行入口。
-pub fn run_python_public(code: &str, timeout_secs: u64) -> Option<String> {
-    run_python_capture_timeout(code, timeout_secs)
+/// 供 verify.rs / detect.rs 复用的带 stdin python 执行入口
+/// （路径经 stdin 传递防注入 + 超时强杀 + stdout 读线程防管道死锁）。
+pub fn run_python_stdin_public(code: &str, stdin_data: &str, timeout_secs: u64) -> Option<String> {
+    run_python_piped(code, stdin_data, timeout_secs)
 }
 
 // ── P3 批量修复（性能通道）──────────────────────────────────────────
@@ -482,13 +444,11 @@ fn repair_via_relay(path: &Path, r: RepairResult) -> RepairResult {
         }
     }
 
-    // python 受信读全文，base64 回传；带超时（DLP 锁会挂死读——
+    // python 受信读全文，base64 回传；路径经 stdin 传递（防 -c 拼接注入：
+    // 文件名含单引号会破坏脚本语法），带超时（DLP 锁会挂死读——
     // 2026-11-25 bucket-00326 实测挂 20 分钟，必须防护）
-    let code = format!(
-        "import base64,sys\nf=open(r'{}','rb')\nd=f.read()\nf.close()\nsys.stdout.write(base64.b64encode(d).decode())",
-        path.display()
-    );
-    let b64 = match run_python_capture_timeout(&code, PYTHON_READ_TIMEOUT_SECS) {
+    let code = "import base64,sys\np=sys.stdin.readline().rstrip(chr(10)+chr(13))\nf=open(p,'rb')\nd=f.read()\nf.close()\nsys.stdout.write(base64.b64encode(d).decode())";
+    let b64 = match run_python_piped(code, &format!("{}\n", path.display()), PYTHON_READ_TIMEOUT_SECS) {
         Some(s) => s,
         None => {
             return RepairResult {
@@ -595,8 +555,9 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
 }
 
 /// 兜底比对：备份件（修复前原件）做同样的格式验证，同样失败 → 源文件固有
-/// 格式问题，转写内容保真即通过。
-fn backup_same_failure(backup: Option<&str>, path: &Path) -> bool {
+/// 格式问题（如 trailing comma），转写内容保真即通过。
+/// 转写保真由验头 + 字节数还原（detail 中的 N bytes restored）保证。
+fn backup_same_failure(backup: Option<&str>, _path: &Path) -> bool {
     let Some(b) = backup else { return false };
     let bp = PathBuf::from(b);
     if !bp.exists() {
@@ -605,11 +566,7 @@ fn backup_same_failure(backup: Option<&str>, path: &Path) -> bool {
     matches!(
         crate::verify::verify(&bp),
         (crate::verify::VerifyOutcome::Failed, _)
-    ) && {
-        // 内容一致性：备份与修复件等长（转写保真基本盘）
-        let _ = path;
-        true
-    }
+    )
 }
 
 /// base64 解码（无第三方依赖，标准字母表 + padding）。
@@ -675,6 +632,33 @@ mod tests {
         // 用 python 式标准编码验证解码器
         let enc = b64_encode(&data);
         assert_eq!(b64_decode(&enc).unwrap(), data);
+    }
+
+    #[test]
+    fn b64_known_vectors() {
+        // 硬编码标准 base64 基准（与 python base64.b64encode 输出一致），
+        // 防止 encode/decode 对称性 bug 自证通过
+        assert_eq!(b64_decode("aGVsbG8gd29ybGQ=").unwrap(), b"hello world");
+        assert_eq!(b64_decode("aGVsbG8=").unwrap(), b"hello");
+        // python 侧对密文魔数的标准编码
+        use crate::scope::TSD_MAGIC;
+        let py_enc = {
+            const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            let mut out = String::new();
+            for chunk in TSD_MAGIC.as_slice().chunks(3) {
+                let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+                out.push(T[(b[0] >> 2) as usize] as char);
+                out.push(T[(((b[0] & 0x03) << 4) | (b[1] >> 4)) as usize] as char);
+                out.push(if chunk.len() > 1 { T[(((b[1] & 0x0F) << 2) | (b[2] >> 6)) as usize] as char } else { '=' });
+                out.push(if chunk.len() > 2 { T[(b[2] & 0x3F) as usize] as char } else { '=' });
+            }
+            out
+        };
+        assert_eq!(b64_decode(&py_enc).unwrap(), TSD_MAGIC.as_slice());
+        // 带换行/空白（stdout 回传可能被终端污染）
+        assert_eq!(b64_decode("aGVs\r\nbG8=\n").unwrap(), b"hello");
+        // 非法字符拒绝
+        assert!(b64_decode("aGVs!bG8=").is_none());
     }
 
     fn b64_encode(data: &[u8]) -> String {

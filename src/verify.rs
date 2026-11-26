@@ -50,12 +50,10 @@ pub fn verify(path: &Path) -> (VerifyOutcome, Option<String>) {
 }
 
 /// SQLite integrity_check（python sqlite3 只读打开，不落盘）。
+/// 路径经 stdin 传递（防 -c 拼接注入），带超时（DLP 锁防护）。
 fn verify_sqlite(path: &Path) -> (VerifyOutcome, Option<String>) {
-    let code = format!(
-        "import sqlite3\nc=sqlite3.connect(r'{}')\nprint(c.execute('PRAGMA integrity_check').fetchone()[0])\nc.close()",
-        path.display()
-    );
-    match crate::repair::run_python_public(&code, 60) {
+    let code = "import sqlite3,sys\np=sys.stdin.readline().rstrip(chr(10)+chr(13))\nc=sqlite3.connect(p)\nprint(c.execute('PRAGMA integrity_check').fetchone()[0])\nc.close()";
+    match crate::repair::run_python_stdin_public(code, &format!("{}\n", path.display()), 60) {
         Some(out) if out.trim() == "ok" => (VerifyOutcome::Passed, Some("integrity_check ok".into())),
         Some(out) => (
             VerifyOutcome::Failed,
@@ -65,13 +63,10 @@ fn verify_sqlite(path: &Path) -> (VerifyOutcome, Option<String>) {
     }
 }
 
-/// JSON 全文可解析。
+/// JSON 全文可解析。路径经 stdin 传递，带超时。
 fn verify_json(path: &Path) -> (VerifyOutcome, Option<String>) {
-    let code = format!(
-        "import json\njson.load(open(r'{}','rb'))\nprint('ok')",
-        path.display()
-    );
-    match crate::repair::run_python_public(&code, 30) {
+    let code = "import json,sys\np=sys.stdin.readline().rstrip(chr(10)+chr(13))\njson.load(open(p,'rb'))\nprint('ok')";
+    match crate::repair::run_python_stdin_public(code, &format!("{}\n", path.display()), 30) {
         Some(out) if out.trim() == "ok" => (VerifyOutcome::Passed, Some("json parse ok".into())),
         Some(out) => (VerifyOutcome::Failed, Some(format!("json parse failed: {}", out.trim().chars().take(120).collect::<String>()))),
         None => (VerifyOutcome::Failed, Some("json verify subprocess failed".into())),
@@ -83,8 +78,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pyc_magic_marker() {
-        // CPython 3.13 pyc: 0xCB 0x0D 0x0A 0x0D ...
+    fn nonexistent_file_fails() {
+        // 读不到头部的文件应判 Failed（而非虚报通过）
         assert!(matches!(verify(Path::new("nonexist")), (VerifyOutcome::Failed, _)));
     }
 }

@@ -73,8 +73,9 @@ pub fn probe_channels(cipher_sample: &Path) -> ChannelProbe {
     ChannelProbe { rust_trusted, python_trusted, error: None }
 }
 
-/// 让 python 读文件头 16 字节并回传 hex。None = 调用失败。
-/// 路径经 stdin 传递（防 -c 拼接注入：路径含引号/反斜杠时脚本语法被破坏）。
+/// 让 python 读文件头 16 字节并回传 hex。None = 调用失败/超时。
+/// 路径经 stdin 传递（防 -c 拼接注入：路径含引号/反斜杠时脚本语法被破坏）；
+/// 带 15s 超时强杀（样本文件被 DLP 锁时读会挂死——2026-11-25 实测教训）。
 fn python_head16(path: &Path) -> Option<[u8; 16]> {
     use std::io::Write as _;
     let code = "import sys\nf=open(sys.stdin.readline().rstrip(chr(10)+chr(13)),'rb')\nh=f.read(16)\nf.close()\nprint(h.hex())";
@@ -90,9 +91,35 @@ fn python_head16(path: &Path) -> Option<[u8; 16]> {
         let stdin = child.stdin.as_mut().unwrap();
         let _ = writeln!(stdin, "{}", path.display());
     }
-    let out = child.wait_with_output().ok()?;
-    let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if !out.status.success() || s.len() != 32 {
+    // 输出仅 32 字符 hex，不会填满管道缓冲——但仍需超时防 DLP 锁挂死
+    let mut out = String::new();
+    {
+        let stdout = child.stdout.take()?;
+        let mut reader = std::io::BufReader::new(stdout);
+        std::io::Read::read_to_string(&mut reader, &mut out).ok()?;
+    }
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                if !status.success() {
+                    return None;
+                }
+                break;
+            }
+            Ok(None) => {
+                if std::time::Instant::now() > deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return None; // timed out
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            Err(_) => return None,
+        }
+    }
+    let s = out.trim().to_string();
+    if s.len() != 32 {
         return None;
     }
     let mut bytes = [0u8; 16];

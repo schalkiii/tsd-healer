@@ -54,8 +54,23 @@ tsd-healer repair <file1> <file2>
 tsd-healer repair-batch tsd_report.json --channel npm_tarball --limit 2000
 
 # 增量监控（mtime 轮询：新写入文件做 L1 检测，密文即告警/可选修复）
+# 状态文件 .tsd-healer-state.json 固定存放在二进制所在目录（跨 CWD 共享 checkpoint）
 tsd-healer watch D:\workspace --interval 300 --repair
 ```
+
+## 退出码
+
+| 命令 | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| scan | 无密文无疑似 | 有未确认疑似 | 发现密文（需修复） | — | — |
+| detect | PLAINTEXT | SUSPECT（L3 不可用） | CONFIRMED-CIPHER/PARTIAL | 读取失败 | .IPGSD 红线 |
+| repair | 全部成功 | 有失败 | — | — | — |
+| repair-batch | 无失败 | 有失败 | python 通道非受信（中止） | — | — |
+| probe | 探测完成 | — | — | — | — |
+| watch | Ctrl-C 退出 | — | — | — | — |
+
+automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = 需人工复核疑似，
+`3/4` = 目标不可诊断（读失败 / 红线路径）。
 
 ## 判定分级
 

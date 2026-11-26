@@ -26,7 +26,7 @@ pub fn is_forbidden(p: &Path) -> bool {
 /// 应用数据目录画像：密文高发区（受信进程写入目标）。
 pub const APP_DATA_DIRS: &[&str] = &[
     ".zcode", ".workbuddy", ".codebuddy", ".trae-cn", ".trae", ".dsh", ".vscode",
-    ".claude", ".cursor", ". Continue", // 占位防止拼写变体
+    ".claude", ".cursor",
 ];
 
 /// 构建产物目录名。

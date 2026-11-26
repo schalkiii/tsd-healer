@@ -10,7 +10,6 @@ use crate::dual::{self, python_sha256_batch, rust_sha256, ChannelProbe};
 use crate::entropy;
 use crate::magic::{self, MagicVerdict};
 use crate::report::{Finding, Meta, Report, Summary, Verdict};
-use crate::scope::{self, PathProfile};
 use crate::walk;
 
 /// 默认密文样本：zcode 密文备份件（2026-11-25 修复时留的回滚保险）。
@@ -371,10 +370,4 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
     let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
     (if m <= 2 { y + 1 } else { y }, m, d)
-}
-
-// 引用 scope 避免未使用告警（PathProfile 在 classify 中使用）
-#[allow(dead_code)]
-fn _touch(p: &Path) -> PathProfile {
-    scope::path_profile(p)
 }

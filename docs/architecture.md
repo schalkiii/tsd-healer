@@ -90,24 +90,32 @@ python 脚本内嵌在 Rust 二进制（`include_str!`），运行时落到临�
   各自探测受信态的竞态——受信状态是进程属性，串行单进程语义最可控）
 - 跨级流水：L1 命中的密文实锤文件直接收结果，不阻塞漏斗推进
 
-### 2.6 修复路由（P2 实装，P1 先输出预判）
+### 2.6 修复路由（P2/P3 实装）
 
 ```
 文件判定为密文
   ├─ 在 git 仓库且被 track ──────────→ 通道 A：git show 真值
-  ├─ 路径含 node_modules/<pkg>/ ────→ 通道 B：registry tarball
-  ├─ 路径含 site-packages/<pkg>/ ───→ 通道 C：RECORD 哈希
-  ├─ 应用数据目录（.zcode 等）+ 数据库/配置扩展名 → 通道 D：受信读+pwsh落盘
-  ├─ 构建产物目录（out/dist/.next）─→ 通道 E：管道转写/重建
+  │    └─ tracked & clean → git 正常态豁免（不修，git 自读透明）
+  │    └─ git 无真值（untracked）→ 降级受信读中转
+  ├─ 路径含 node_modules/<pkg>/ ────→ 通道 B：受信读转写
+  ├─ 路径含 site-packages/<pkg>/ ───→ 通道 C：受信读转写
+  ├─ 应用数据目录（.zcode 等）+ 数据库/配置扩展名 → 通道 D：受信读转写
+  ├─ 构建产物目录（out/dist/.next）─→ 通道 E：受信读转写
   └─ 其余 ────────────────────────→ 通道 F：只报告
 ```
 
-通道 D 修复管线（已在 2026-11-25 zcode db 实战全流程验证）：
+> P3 统一决策（2026-11-26 实战定稿）：B/C/E 三类真值同源——磁盘密文本体经
+> 受信读即为明文真值，统一走 TrustedRelay 转写管线（tarball/RECORD 重装法
+> 成本高且会覆盖本地 patch，已弃用）。
+
+通道 D 修复管线（2026-11-25 zcode db 实战验证；P3 起全部通道统一此管线）：
 
 ```
-进程/锁检查 → python 受信读明文 → 内存中验头（拦 %TSD → base64 降级重传）
-→ 原文件改名 .tsd-healer-bak-<ts> → pwsh WriteAllBytes 稳定落盘
-→ 双通道哈希复验 → 20s 延迟复验（防异步回加密）→ 报告
+进程/锁检查 → python 受信读明文（stdin 传路径防注入 + 超时强杀）
+→ 内存中验头（拦 %TSD → 拒绝动手）→ 原文件改名 .tsd-healer-bak-<ts>
+→ Rust 直写（非受信直写 = 稳定明文，2026-11-25 探测结论，取代早期 pwsh 方案）
+→ 复验头 → 格式级回归（SQLite integrity_check / JSON 解析 / pyc magic）
+→ 20s 延迟复验（防异步回加密）→ 报告
 ```
 
 ### 2.7 安全护栏（代码级强制，不可绕过）
@@ -122,18 +130,22 @@ python 脚本内嵌在 Rust 二进制（`include_str!`），运行时落到临�
 | 6 | DLP 拒绝重试 3 次 | IO 层统一重试 |
 | 7 | 全事件 JSON 留痕 | Reporter |
 
-## 三、模块划分（P1）
+## 三、模块划分（P1-P3 全量）
 
 ```
 src/
-├── main.rs        CLI 入口（clap）：scan/detect/probe
+├── main.rs        CLI 入口（clap）：scan/detect/probe/repair/watch/repair-batch
 ├── scope.rs       L0 范围裁剪：黑白名单、应用画像、.IPGSD 红线
 ├── magic.rs       L1 魔数探测：16B pread + %TSD-Header 判定
 ├── entropy.rs     L2 熵抽验：3×4KB 采样 + Shannon 熵 + 结构特征
 ├── dual.rs        L3 双通道确认：python 契约 + 哈希比对 + 三步探测
 ├── classify.rs    分类器：修复通道预判（A-F）
+├── repair.rs      修复器：git show / 受信读转写 / 批量转写（P2/P3）
+├── verify.rs      修复后格式级回归验证（P3）
+├── watch.rs       mtime 增量监控 + checkpoint 状态（P3）
 ├── report.rs      JSON 报告 + 控制台摘要
-└── walk.rs        目录遍历（jwalk 并行 + 大小/类型早退）
+├── walk.rs        目录遍历（jwalk 并行 + 大小/类型早退）
+└── dual_hash.py   内嵌 python 哈希脚本（include_str! 落临时目录执行）
 ```
 
 依赖策略：运行时依赖压缩到 `clap / jwalk / rayon / sha2 / serde+serde_json`，

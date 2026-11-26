@@ -94,3 +94,28 @@ fn in_git_repo(path: &Path) -> bool {
         found
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classify_npm_and_pip_paths() {
+        assert!(matches!(
+            classify(Path::new("D:/w/p/node_modules/x/y.js")).channel,
+            RepairChannel::NpmTarball
+        ));
+        assert!(matches!(
+            classify(Path::new("C:/py/lib/site-packages/pkg/m.py")).channel,
+            RepairChannel::PipRecord
+        ));
+    }
+
+    #[test]
+    fn classify_app_data_paths() {
+        assert!(matches!(
+            classify(Path::new("C:/Users/q/.zcode/cli/db/db.sqlite")).channel,
+            RepairChannel::TrustedRelay
+        ));
+    }
+}
