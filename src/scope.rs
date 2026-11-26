@@ -71,7 +71,9 @@ pub fn decide(p: &Path, is_dir: bool) -> ScopeDecision {
     if is_dir {
         // 目录级裁剪：git 内部对象由 git 自管；缓存无价值
         match lower.as_str() {
-            ".git" | "__pycache__" | "__macosx" | "recycle.bin" | "$recycle.bin"
+            // 注：__pycache__ 不剪——TSD 环境 python 写态会翻转，密文 pyc
+            // 会导致模块加载失败（2026-11-26 全盘对账实测 10 个密文 pyc）
+            ".git" | "__macosx" | "recycle.bin" | "$recycle.bin"
             | "system volume information" => return ScopeDecision::Skip,
             _ => return ScopeDecision::Scan,
         }
@@ -109,10 +111,10 @@ pub fn path_profile(p: &Path) -> PathProfile {
     let s = p.to_string_lossy().to_ascii_lowercase().replace('\\', "/");
     let parts: Vec<&str> = s.split('/').collect();
 
-    if parts.iter().any(|x| *x == "node_modules") {
+    if parts.contains(&"node_modules") {
         return PathProfile::NpmPackage;
     }
-    if parts.iter().any(|x| *x == "site-packages") {
+    if parts.contains(&"site-packages") {
         return PathProfile::PipPackage;
     }
     if parts.iter().any(|x| BUILD_DIR_NAMES.contains(x)) {

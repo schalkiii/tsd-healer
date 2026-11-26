@@ -136,8 +136,8 @@ src/
 └── walk.rs        目录遍历（jwalk 并行 + 大小/类型早退）
 ```
 
-依赖策略：运行时依赖压缩到 `clap / jwalk / rayon / sha2 / serde+serde_json /
-sysinfo`，全部纯 Rust 无 C 依赖，`cargo install --path .` 一步到位。
+依赖策略：运行时依赖压缩到 `clap / jwalk / rayon / sha2 / serde+serde_json`，
+全部纯 Rust 无 C 依赖，`cargo install --path .` 一步到位。
 
 ## 四、数据结构（报告 schema 摘要）
 

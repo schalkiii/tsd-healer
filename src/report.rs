@@ -87,8 +87,20 @@ impl Report {
         }
         println!("  耗时         : {:.1}s", self.meta.duration_secs);
         if !self.findings.is_empty() {
-            println!("  非明文文件明细:");
+            // 明细按「判定 × 顶层目录」分组汇总（全量明细见 JSON 报告）——
+            // 全盘扫描 findings 可达 10 万行，逐行打印既是终端渲染负担也淹没摘要
+            use std::collections::BTreeMap;
+            let mut groups: BTreeMap<(String, String), u64> = BTreeMap::new();
             for f in &self.findings {
+                let key = (format!("{:?}", f.verdict), top_group(&f.path));
+                *groups.entry(key).or_insert(0) += 1;
+            }
+            println!("  非明文文件分组（完整明细见 JSON 报告）:");
+            for ((verdict, top), n) in &groups {
+                println!("   [{verdict}] {n:6} × {top}");
+            }
+            println!("  样例（前 10）:");
+            for f in self.findings.iter().take(10) {
                 let ch = f
                     .classify
                     .as_ref()
@@ -104,5 +116,17 @@ impl Report {
         let json = serde_json::to_string_pretty(self)?;
         f.write_all(json.as_bytes())?;
         Ok(())
+    }
+}
+
+/// 路径归组：盘符前 3 段（如 D:/workspace/repo、C:/Users/<user>）。
+/// 不满 3 段用整路径。
+fn top_group(path: &str) -> String {
+    let norm = path.replace('\\', "/");
+    let parts: Vec<&str> = norm.split('/').collect();
+    if parts.len() >= 3 {
+        parts[..3].join("/")
+    } else {
+        norm
     }
 }

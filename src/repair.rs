@@ -313,7 +313,7 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
 
     // 复验：非受信读头部应为明文
     match magic::read_head(path) {
-        Some(h) if is_plaintext_head(&h) => {
+        Some((n, h)) if is_plaintext_head(&h[..n]) => {
             r.outcome = RepairOutcome::Repaired;
             r.detail = Some(format!("{} bytes restored, head verified", truth.len()));
             r
@@ -323,7 +323,7 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
                 outcome: RepairOutcome::Failed,
                 detail: Some(format!(
                     "post-write head check failed (read={:?}) - kept backup",
-                    other.map(|h| crate::dual::hex(&h[..h.len().min(8)]))
+                    other.map(|(n, h)| crate::dual::hex(&h[..n.min(8)]))
                 )),
                 ..r
             }
@@ -377,7 +377,7 @@ pub fn delayed_recheck(repaired: &[RepairResult]) -> Vec<(String, bool)> {
         .map(|r| {
             let p = PathBuf::from(&r.path);
             let ok = magic::read_head(&p)
-                .map(|h| is_plaintext_head(&h))
+                .map(|(n, h)| is_plaintext_head(&h[..n]))
                 .unwrap_or(false);
             (r.path.clone(), ok)
         })

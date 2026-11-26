@@ -26,17 +26,18 @@ pub fn run(file: &Path, cipher_sample: Option<std::path::PathBuf>) -> i32 {
     }
 
     // ── L1 ──
-    let head = match magic::read_head(file) {
+    let (head_len, head_buf) = match magic::read_head(file) {
         Some(h) => h,
         None => {
             println!("判定 : UNKNOWN（头部读取失败——权限/占用/DLP）");
             return 3;
         }
     };
-    let head_hex = dual::hex(&head);
+    let head = &head_buf[..head_len];
+    let head_hex = dual::hex(head);
     println!("头部 : {head_hex}");
 
-    let verdict = match magic::classify_head(&head) {
+    let verdict = match magic::classify_head(head) {
         MagicVerdict::Cipher => Verdict::ConfirmedCipher,
         MagicVerdict::Plain { kind } => {
             println!("头类型: {kind:?}（明文魔数）");
@@ -83,17 +84,34 @@ pub fn run(file: &Path, cipher_sample: Option<std::path::PathBuf>) -> i32 {
         return 1;
     }
 
-    // python 单文件哈希
-    let code = format!(
-        "import hashlib\nh=hashlib.sha256()\nwith open(r'{}','rb') as f:\n while True:\n  b=f.read(1<<20)\n  if not b: break\n  h.update(b)\nprint(h.hexdigest())",
-        file.display()
-    );
-    let py: Option<String> = std::process::Command::new("python")
-        .arg("-c")
-        .arg(&code)
-        .output()
-        .ok()
-        .and_then(|o| normalize(String::from_utf8_lossy(&o.stdout).trim().to_string()));
+    // python 单文件哈希（路径经 stdin 传递，防 -c 拼接注入）
+    let code = "import hashlib,sys\np=sys.stdin.readline().rstrip(chr(10)+chr(13))\nh=hashlib.sha256()\nwith open(p,'rb') as f:\n while True:\n  b=f.read(1<<20)\n  if not b: break\n  h.update(b)\nprint(h.hexdigest())";
+    let py: Option<String> = {
+        use std::io::Write as _;
+        use std::process::{Command, Stdio};
+        match Command::new("python")
+            .arg("-c")
+            .arg(code)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+        {
+            Ok(mut child) => {
+                {
+                    let stdin = child.stdin.as_mut().unwrap();
+                    let _ = writeln!(stdin, "{}", file.display());
+                }
+                match child.wait_with_output() {
+                    Ok(o) if o.status.success() => normalize(
+                        String::from_utf8_lossy(&o.stdout).trim().to_string(),
+                    ),
+                    _ => None,
+                }
+            }
+            Err(_) => None,
+        }
+    };
     match (rust_sha256(file), py) {
         (Ok(rh), Some(ph)) if rh != ph => {
             println!("rust   sha256: {rh}");

@@ -47,7 +47,7 @@ pub fn probe_channels(cipher_sample: &Path) -> ChannelProbe {
     // 步骤 1：Rust 视角
     let rust_head = crate::magic::read_head(cipher_sample);
     let rust_trusted = match &rust_head {
-        Some(h) => !(h.len() >= 16 && &h[..16] == crate::scope::TSD_MAGIC.as_slice()),
+        Some((n, h)) => !(*n >= 16 && h[..16] == crate::scope::TSD_MAGIC[..]),
         None => {
             return ChannelProbe {
                 rust_trusted: false,
@@ -74,19 +74,25 @@ pub fn probe_channels(cipher_sample: &Path) -> ChannelProbe {
 }
 
 /// 让 python 读文件头 16 字节并回传 hex。None = 调用失败。
+/// 路径经 stdin 传递（防 -c 拼接注入：路径含引号/反斜杠时脚本语法被破坏）。
 fn python_head16(path: &Path) -> Option<[u8; 16]> {
-    let code = format!(
-        "f=open(r'{}','rb'); h=f.read(16); f.close(); print(h.hex())",
-        path.display()
-    );
-    let out = Command::new("python")
+    use std::io::Write as _;
+    let code = "import sys\nf=open(sys.stdin.readline().rstrip(chr(10)+chr(13)),'rb')\nh=f.read(16)\nf.close()\nprint(h.hex())";
+    let mut child = Command::new("python")
         .arg("-c")
-        .arg(&code)
-        .stdin(Stdio::null())
-        .output()
+        .arg(code)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
         .ok()?;
+    {
+        let stdin = child.stdin.as_mut().unwrap();
+        let _ = writeln!(stdin, "{}", path.display());
+    }
+    let out = child.wait_with_output().ok()?;
     let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if s.len() != 32 {
+    if !out.status.success() || s.len() != 32 {
         return None;
     }
     let mut bytes = [0u8; 16];

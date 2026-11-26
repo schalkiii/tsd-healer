@@ -45,7 +45,8 @@ pub fn run(
             p.python_trusted,
             if p.l3_possible() { "可用" } else { "不可用（跳过双通道确认）" }
         );
-        if p.l3_possible() { Some(p) } else { Some(p) } // 报告仍记录探测结果
+        // 无论 L3 是否可用都记录探测结果（报告 meta 用）
+        Some(p)
     };
     let l3_possible = probe.as_ref().map(|p| p.l3_possible()).unwrap_or(false);
 
@@ -59,15 +60,26 @@ pub fn run(
         needs_l3: bool,
     }
 
-    let mut read_errors = 0u64;
-    let intermediates: Vec<Intermediate> = files
+    // L1 出口三态：Plain（明文，不进 findings）/ NotPlain（密文/疑似，进漏斗）
+    //             / ReadFail（打开或读头失败，进 unknown）——不能用 filter_map，
+    //             明文与读失败都会返回 None 导致差分误标
+    enum L1Exit {
+        Plain,
+        NotPlain(Intermediate),
+        ReadFail,
+    }
+
+    let l1_results: Vec<L1Exit> = files
         .par_iter()
-        .filter_map(|(path, size)| {
+        .map(|(path, size)| {
             // L1
-            let head = magic::read_head(path)?;
-            let v1 = magic::classify_head(&head);
+            let Some((head_len, head_buf)) = magic::read_head(path) else {
+                return L1Exit::ReadFail; // 权限/DLP 锁——必须可见，不能虚报明文
+            };
+            let head = &head_buf[..head_len];
+            let v1 = magic::classify_head(head);
             match v1 {
-                MagicVerdict::Cipher => Some(Intermediate {
+                MagicVerdict::Cipher => L1Exit::NotPlain(Intermediate {
                     path: path.clone(),
                     size: *size,
                     verdict: Verdict::ConfirmedCipher,
@@ -85,7 +97,7 @@ pub fn run(
                     if *size >= entropy::L2_MIN_SIZE && structured {
                         if let Some(s) = entropy::sample(path, *size) {
                             if s.is_suspect() {
-                                return Some(Intermediate {
+                                return L1Exit::NotPlain(Intermediate {
                                     path: path.clone(),
                                     size: *size,
                                     verdict: Verdict::Suspect,
@@ -100,19 +112,33 @@ pub fn run(
                             }
                         }
                     }
-                    None // 明文，不进 findings
+                    L1Exit::Plain // 明文，不进 findings
                 }
             }
         })
         .collect();
-    // 注：read_head 失败（None）当前静默计入 read_errors 的近似——filter_map 无法
-    // 区分「明文返回 None」与「读失败返回 None」。为准确统计，L1 失败数在
-    // walk 阶段不重算，这里用候选数 - 判定数近似只报告读失败于 L3。
-    let _ = &mut read_errors;
+
+    // 读失败文件路径清单（与候选清单按下标对齐，无需哈希差分）
+    let read_failed: Vec<(PathBuf, u64)> = l1_results
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| matches!(r, L1Exit::ReadFail))
+        .map(|(i, _)| (files[i].0.clone(), files[i].1))
+        .collect();
+    let intermediates: Vec<Intermediate> = l1_results
+        .into_iter()
+        .filter_map(|r| match r {
+            L1Exit::NotPlain(i) => Some(i),
+            _ => None,
+        })
+        .collect();
 
     let n_cipher = intermediates.iter().filter(|i| i.verdict == Verdict::ConfirmedCipher).count();
     let n_suspect = intermediates.iter().filter(|i| i.verdict == Verdict::Suspect).count();
-    println!("[L1/L2] 密文实锤 {}，疑似待确认 {}", n_cipher, n_suspect);
+    println!(
+        "[L1/L2] 密文实锤 {}，疑似待确认 {}，读失败 {}",
+        n_cipher, n_suspect, read_failed.len()
+    );
 
     // ── L3 双通道确认（suspect + 抽样 plaintext 交叉验证）──
     let mut findings: Vec<Finding> = Vec::new();
@@ -127,9 +153,14 @@ pub fn run(
         println!("[L3] 双通道确认 {} 个疑似文件（python 批量受信读）…", l3_targets.len());
         let paths: Vec<PathBuf> = l3_targets.iter().map(|i| i.path.clone()).collect();
         let py_hashes = python_sha256_batch(&paths);
-        for it in &l3_targets {
+        // 通道 A（rust 非受信读）与 python 批量受信读并行执行：
+        // rust 侧全文件哈希走 rayon，通道 B 保持单 python 进程串行
+        // （受信状态是进程属性，串行单进程语义最可控）
+        let rust_hashes: Vec<std::io::Result<String>> =
+            paths.par_iter().map(|p| rust_sha256(p)).collect();
+        for (it, rh) in l3_targets.iter().zip(rust_hashes) {
             let key = it.path.to_string_lossy().to_string();
-            match (rust_sha256(&it.path), py_hashes.get(&key)) {
+            match (rh, py_hashes.get(&key)) {
                 (Ok(rh), Some(ph)) => {
                     if rh != *ph {
                         confirmed_partial += 1;
@@ -183,9 +214,23 @@ pub fn run(
         });
     }
 
-    // plaintext 总数 = 候选 - 非明文判定 - （读失败近似计入 unknown 的余量）
+    // 读失败文件以 Unknown 进 findings（evidence 标注原因）——DLP 锁/权限
+    // 挡住的文件必须可见，不能虚报成明文
+    for (p, s) in &read_failed {
+        unknown += 1;
+        findings.push(Finding {
+            path: p.to_string_lossy().to_string(),
+            verdict: Verdict::Unknown,
+            size: *s,
+            classify: Some(classify::classify(p)),
+            evidence: Some(serde_json::json!({ "reason": "head_read_failed" })),
+        });
+    }
+
+    // plaintext 总数 = 候选 - 全部非明文判定（含读失败/unknown，精确口径）
     let non_plain = findings.len() as u64;
-    plaintext_total += walk_stats.files_scanned.saturating_sub(non_plain + confirmed_partial_check(&findings));
+    let plaintext_total =
+        plaintext_total + walk_stats.files_scanned.saturating_sub(non_plain);
 
     // ── 修复阶段（--repair）：对密文实锤/部分密文逐个修复（在 report 构建
     //    之前执行，借用而非移动 findings）──
@@ -231,7 +276,7 @@ pub fn run(
                 for path in &repaired_paths {
                     let p = PathBuf::from(path);
                     if crate::magic::read_head(&p)
-                        .map(|h| h.len() >= 16 && &h[..16] == crate::scope::TSD_MAGIC.as_slice())
+                        .map(|(n, h)| n >= 16 && h[..16] == crate::scope::TSD_MAGIC[..])
                         .unwrap_or(false)
                     {
                         bad += 1;
@@ -260,7 +305,7 @@ pub fn run(
             scanned: walk_stats.files_scanned,
             skipped_scope: walk_stats.files_skipped + walk_stats.dirs_skipped,
             forbidden_skipped: walk_stats.forbidden,
-            read_errors,
+            read_errors: read_failed.len() as u64,
             confirmed_cipher: n_cipher as u64,
             confirmed_partial,
             suspect: findings.iter().filter(|f| f.verdict == Verdict::Suspect).count() as u64,
@@ -286,10 +331,6 @@ pub fn run(
     } else {
         0
     }
-}
-
-fn confirmed_partial_check(findings: &[Finding]) -> u64 {
-    findings.iter().filter(|f| f.verdict == Verdict::ConfirmedPartial).count() as u64
 }
 
 fn human_now(t: Instant) -> String {

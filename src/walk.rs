@@ -1,7 +1,14 @@
-//! walk.rs —— 并行目录遍历（jwalk），带 L0 裁剪集成与统计。
+//! walk.rs —— 并行目录遍历（jwalk），L0 裁剪在 process_read_dir 回调内真剪枝。
+//!
+//! 剪枝语义：目录级 Skip/Forbidden 的 entry 从 children 中移除——既不产出、
+//! 也不下潜（jwalk 只对被产出且 read_children_path=Some 的目录排队读子项，
+//! 移除即剪枝，见 jwalk 0.8.1 lib.rs process_read_dir 文档）。
+//! 统计经原子计数器跨 rayon 线程回收。
 
 use jwalk::WalkDir;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 use crate::scope::{decide, ScopeDecision};
 
@@ -14,43 +21,83 @@ pub struct WalkStats {
 }
 
 /// 遍历 roots，L0 裁剪后产出 (path, size) 文件清单。
-/// 目录命中 Skip 时不下潜（jwalk 的 process_read_dir 剪枝）。
 pub fn walk_filtered(roots: &[PathBuf]) -> (Vec<(PathBuf, u64)>, WalkStats) {
     let mut out = Vec::new();
-    let mut stats = WalkStats::default();
+    let dirs_skipped = Arc::new(AtomicU64::new(0));
+    let files_skipped = Arc::new(AtomicU64::new(0));
+    let forbidden = Arc::new(AtomicU64::new(0));
 
-    for root in roots {
+    // 根路径规范化：components() 收集可消除重复分隔符（如 shell 转义传入
+    // "C://Users//x"），保证报告中的路径格式跨轮次一致、可 diff 对账
+    let normalized_roots: Vec<PathBuf> = roots
+        .iter()
+        .map(|r| r.components().collect::<PathBuf>())
+        .collect();
+
+    for root in &normalized_roots {
+        let dskip = Arc::clone(&dirs_skipped);
+        let fskip = Arc::clone(&files_skipped);
+        let forb = Arc::clone(&forbidden);
+
         let walker = WalkDir::new(root)
             .skip_hidden(false)
             .follow_links(false)
-            .parallelism(jwalk::Parallelism::RayonDefaultPool { busy_timeout: ::std::time::Duration::from_secs(60) });
+            .parallelism(jwalk::Parallelism::RayonDefaultPool { busy_timeout: ::std::time::Duration::from_secs(60) })
+            .process_read_dir(move |_depth, _parent, _state, children| {
+                children.retain(|entry| {
+                    // 读取失败的 entry 保留，由主循环忽略（与旧版一致）
+                    let Ok(e) = entry else { return true };
+                    let path = e.path();
+                    let is_dir = e.file_type.is_dir();
+                    match decide(&path, is_dir) {
+                        ScopeDecision::Scan => true,
+                        ScopeDecision::Skip => {
+                            if is_dir {
+                                dskip.fetch_add(1, Ordering::Relaxed);
+                            } else {
+                                fskip.fetch_add(1, Ordering::Relaxed);
+                            }
+                            false
+                        }
+                        ScopeDecision::Forbidden => {
+                            forb.fetch_add(1, Ordering::Relaxed);
+                            false
+                        }
+                    }
+                });
+            });
 
         for entry in walker {
             let Ok(entry) = entry else { continue };
-            // 剪枝：目录级 Skip 在迭代中通过 filter 处理（jwalk 无法中途回退，
-            // 在收文件时二次判定目录路径）
-            let path = entry.path();
-            let ft = entry.file_type();
-
-            if ft.is_dir() {
-                if decide(&path, true) == ScopeDecision::Skip {
-                    stats.dirs_skipped += 1;
-                    continue;
+            // 根 entry（depth 0）不经过回调，需单独补 L0 判定；
+            // 目录一律不产出（旧版语义：只收文件）
+            if entry.depth == 0 && !entry.file_type.is_dir() {
+                let p = entry.path();
+                match decide(&p, false) {
+                    ScopeDecision::Scan => {}
+                    ScopeDecision::Skip => {
+                        files_skipped.fetch_add(1, Ordering::Relaxed);
+                        continue;
+                    }
+                    ScopeDecision::Forbidden => {
+                        forbidden.fetch_add(1, Ordering::Relaxed);
+                        continue;
+                    }
                 }
-                continue;
             }
-            if decide(&path, false) == ScopeDecision::Forbidden {
-                stats.forbidden += 1;
-                continue;
-            }
-            if decide(&path, false) == ScopeDecision::Skip {
-                stats.files_skipped += 1;
+            if entry.file_type.is_dir() {
                 continue;
             }
             let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
-            out.push((path, size));
-            stats.files_scanned += 1;
+            out.push((entry.path(), size));
         }
     }
+
+    let stats = WalkStats {
+        files_scanned: out.len() as u64,
+        dirs_skipped: dirs_skipped.load(Ordering::Relaxed),
+        files_skipped: files_skipped.load(Ordering::Relaxed),
+        forbidden: forbidden.load(Ordering::Relaxed),
+    };
     (out, stats)
 }

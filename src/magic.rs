@@ -30,13 +30,13 @@ pub enum HeadKind {
     Unknown,
 }
 
-/// 读文件头 HEAD_LEN 字节。失败返回 None（权限/占用等）。
-pub fn read_head(path: &Path) -> Option<Vec<u8>> {
+/// 读文件头 HEAD_LEN 字节（栈上缓冲，零堆分配——热路径每文件调用一次）。
+/// 返回 (有效长度, 满数组)，调用方按长度切片。失败返回 None（权限/占用等）。
+pub fn read_head(path: &Path) -> Option<(usize, [u8; HEAD_LEN])> {
     let mut f = File::open(path).ok()?;
-    let mut buf = vec![0u8; HEAD_LEN];
+    let mut buf = [0u8; HEAD_LEN];
     let n = f.read(&mut buf).ok()?;
-    buf.truncate(n);
-    Some(buf)
+    Some((n, buf))
 }
 
 /// L1 判定。

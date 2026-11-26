@@ -1,6 +1,6 @@
 //! classify.rs —— 分类器：对判定为密文/疑似的文件预判修复通道（A-F）。
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::scope::{path_profile, PathProfile};
 
@@ -67,13 +67,30 @@ pub fn classify(path: &Path) -> Classification {
 }
 
 /// 向上查找 .git 目录（只判断目录存在性，不做 git 命令调用——保持只读轻量）。
+/// 结果按父目录做线程本地缓存：同仓库的批量文件只查找一次
+/// （全盘扫描 90K findings 时避免 ~50 万次逐级 stat）。
 fn in_git_repo(path: &Path) -> bool {
-    let mut dir = path.parent();
-    while let Some(d) = dir {
-        if d.join(".git").exists() {
-            return true;
-        }
-        dir = d.parent();
+    use std::cell::RefCell;
+    thread_local! {
+        static CACHE: RefCell<std::collections::HashMap<PathBuf, bool>> =
+            RefCell::new(std::collections::HashMap::new());
     }
-    false
+    let Some(start) = path.parent() else { return false };
+    CACHE.with(|c| {
+        if let Some(hit) = c.borrow().get(start) {
+            return *hit;
+        }
+        // 逐级向上查找（缓存项之间的祖先链不共享，避免失效复杂度）
+        let mut found = false;
+        let mut dir = Some(start);
+        while let Some(d) = dir {
+            if d.join(".git").exists() {
+                found = true;
+                break;
+            }
+            dir = d.parent();
+        }
+        c.borrow_mut().insert(start.to_path_buf(), found);
+        found
+    })
 }

@@ -129,3 +129,43 @@ P2 验收（2026-11-25 全部通过）：
 4. 批量修复 375 文件：374 成功 + 1 DLP 锁瞬时重试成功 ✅
 5. 终扫复验：0 密文 / 2606 全明文 ✅
 6. 护栏实测：备份保留（.tsd-healer-bak-*）、python 超时保护、20s 延迟复验 ✅
+
+### 性能优化轮（2026-11-25，审计驱动）
+
+全盘基线实测（C:\Users\qi.shao\.workbuddy + D:\workspace，349,738 文件）：
+116.31s ≈ 3,009 文件/s，发现 90,246 密文实锤（smartdns-rs 59,863 为主，
+.git 正常态密文堆积；抽查 git show 明文、磁盘密文，检测结果真实）。
+
+依据 docs/AUDIT-REPORT-2026-11-25.md 落地 8 项优化：
+- [x] 集成测试基线（tests/scan_e2e.rs，4 用例：检出/裁剪/退出码/.IPGSD 红线）
+- [x] jwalk process_read_dir 真剪枝（.git 目录不再遍历完才跳过；smartdns-rs
+      单仓验证：密文数 59,863 与基线一致，skipped 3.4万→175）
+- [x] 控制台明细分组截断（9 万行 → 分组表 + 前 10 样例，全量在 JSON）
+- [x] in_git_repo 线程本地缓存（消除 90K findings × 逐级 stat）
+- [x] read_errors 真实统计（L1 三态出口：明文/非明文/读失败；读失败以
+      unknown 进 findings，不再虚报明文）
+- [x] L3 通道 A 并行化（rust_sha256 走 rayon，与 python 批量受信读并行）
+- [x] read_head 栈上缓冲零分配
+- [x] python 路径注入防护（-c 拼接 → stdin 传递）+ 规范收尾（gitignore、
+      sysinfo 文档漂移、target/ 出索引）
+
+性能复测（同目标 C:/Users/qi.shao/.workbuddy + D:/workspace，三轮）：
+- 基线 116.3s（349,738 扫描）→ 优化后 99.3s → 最终 88.3s（378,427 扫描）
+- 提速 24.1%，最终吞吐 ≈ 4,282 文件/s（预算 3,333/s 的 128%）
+- 密文检出对账（基线 vs 最终）：.mcp-servers 16,027 密文在本轮复测前已被
+  改名备份为 .mcp-cipher-bak-*（两两数量相等，闭环）；其余差异为
+  __pycache__ 10 个密文 pyc——剪枝名单曾把 __pycache__ 目录级跳过导致漏检，
+  已修正（移出剪枝名单，10/10 重新检出；TSD 环境 python 写态翻转产物，
+  密文 pyc 会导致模块加载失败，不可剪）
+- read_errors 381 全部定位为真实读失败（非 TSD 相关）：target/debug
+  incremental .o 335 个（cargo 写入中）、axi2mem sim .so 17 个（VCS 运行
+  时锁）、workbuddy session Cookies/LOCK 29 个（Electron 持有）——
+  旧版这些文件被虚报为明文，新版正确标 unknown
+
+复测后修正轮（2026-11-26）：
+- 对账发现 __pycache__ 曾被目录级剪枝 → 漏检 10 个密文 pyc（python 写态
+  翻转产物），已移出剪枝名单，10/10 重新检出
+- 发现报告路径未规范化（shell 转义传入 C://Users// 原样入报告，跨轮次
+  diff 失配），walk_filtered 入口用 components() 归一，实测修复
+- v2 全盘复测：109.5s / 378,247 文件 / 90,247 密文，与 final 对账闭环：
+  = final 90,236 + 10 pyc + 1（edge-sync.log，扫描间隔内新写出的正常态密文）
