@@ -3,3 +3,4 @@ scan_*.json
 tsd_report.json
 perf_report*.json
 *_report*.json
+backup-archive/
