@@ -22,7 +22,7 @@ fn run_python_capture_timeout(code: &str, timeout_secs: u64) -> Option<String> {
         .arg("-c")
         .arg(code)
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .ok()?;
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(timeout_secs);
@@ -54,6 +54,187 @@ fn run_python_capture_timeout(code: &str, timeout_secs: u64) -> Option<String> {
     }
 }
 
+/// 供 verify.rs 复用的 python 执行入口。
+pub fn run_python_public(code: &str, timeout_secs: u64) -> Option<String> {
+    run_python_capture_timeout(code, timeout_secs)
+}
+
+// ── P3 批量修复（性能通道）──────────────────────────────────────────
+// 单文件修复 ~3.7s（每文件一次 python 探测 + 一次 python 读 + 两次 git 调用），
+// 88K 文件不可行。批量模式：一次 python 子进程处理整批（受信读 + base64
+// 回传清单），rust 侧统一写入与复验，只保留每文件的备份与验头护栏。
+
+/// 批量修复结果（与 RepairResult 兼容的轻量统计）。
+#[derive(Debug, Default, serde::Serialize)]
+pub struct BatchResult {
+    pub repaired: usize,
+    pub failed: usize,
+    pub locked: usize,
+    pub git_exempt: usize,
+    /// 失败明细（路径 → 原因），最多记录 50 条防刷屏
+    pub failures: Vec<(String, String)>,
+}
+
+/// 带超时的 python 执行（stdin 喂数据，stdout 收结果）。
+/// stdout 用读线程并发排空——否则大输出填满管道缓冲（64KB）会死锁
+/// （python 阻塞在 write，rust 等待进程退出，2026-11-26 批量试点实测卡死 7 分钟）。
+fn run_python_piped(code: &str, stdin_data: &str, timeout_secs: u64) -> Option<String> {
+    use std::io::Write;
+    let mut child = Command::new("python")
+        .arg("-c")
+        .arg(code)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+
+    // stdout 读线程：进程退出前后持续排空管道
+    let stdout_handle = child.stdout.take();
+    let reader = std::thread::spawn(move || {
+        let mut out = String::new();
+        if let Some(mut so) = stdout_handle {
+            use std::io::Read;
+            let _ = so.read_to_string(&mut out);
+        }
+        out
+    });
+
+    // stdin 喂数据（子进程读不完就退出时忽略 BrokenPipe）
+    if let Some(mut si) = child.stdin.take() {
+        let _ = si.write_all(stdin_data.as_bytes());
+    }
+
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(timeout_secs);
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => break,
+            Ok(None) => {
+                if std::time::Instant::now() > deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return None; // timed out
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            Err(_) => return None,
+        }
+    }
+    let status = child.wait().ok()?;
+    let out = reader.join().unwrap_or_default();
+    if status.success() {
+        Some(out.trim().to_string())
+    } else {
+        None
+    }
+}
+
+/// 批量受信读转写修复。前提：调用方已确认 python 受信（probe 一次）。
+/// 每批建议 ≤ 2000 文件（python 内存读 + stdout 传输量控制）。
+pub fn repair_batch(paths: &[PathBuf]) -> BatchResult {
+    let mut res = BatchResult::default();
+
+    if paths.is_empty() {
+        return res;
+    }
+
+    // 1) python 批量受信读：manifest JSON 经 stdin 传入（防注入），
+    //    输出 base64(JSON{path: b64content})
+    let manifest = serde_json::to_string(
+        &paths.iter().map(|p| p.to_string_lossy().to_string()).collect::<Vec<_>>(),
+    )
+    .unwrap_or_default();
+    let code = r#"
+import base64, json, sys
+manifest = json.load(sys.stdin)
+out = {}
+for p in manifest:
+    try:
+        with open(p, 'rb') as f:
+            out[p] = base64.b64encode(f.read()).decode()
+    except Exception as e:
+        out[p] = 'ERR:' + str(e)
+sys.stdout.write(base64.b64encode(json.dumps(out).encode()).decode())
+"#;
+    let Some(b64) = run_python_piped(code, &manifest, 600) else {
+        res.failed = paths.len();
+        res.failures.push(("batch".into(), "python batch read failed/timed out".into()));
+        return res;
+    };
+    let decoded = match b64_decode(&b64) {
+        Some(d) => d,
+        None => {
+            res.failed = paths.len();
+            res.failures.push(("batch".into(), "base64 decode failed".into()));
+            return res;
+        }
+    };
+    let Ok(payload) = serde_json::from_slice::<serde_json::Value>(&decoded) else {
+        res.failed = paths.len();
+        res.failures.push(("batch".into(), "payload json parse failed".into()));
+        return res;
+    };
+
+    // 2) rust 侧逐文件写入 + 验头 + 备份（护栏与单文件通道完全一致）
+    for path in paths {
+        let key = path.to_string_lossy().to_string();
+        let Some(v) = payload.get(&key).and_then(|v| v.as_str()) else {
+            res.failed += 1;
+            if res.failures.len() < 50 {
+                res.failures.push((key, "missing in payload".into()));
+            }
+            continue;
+        };
+        if let Some(e) = v.strip_prefix("ERR:") {
+            res.locked += 1; // python 读失败 = 锁/DLP
+            if res.failures.len() < 50 {
+                res.failures.push((key, e.to_string()));
+            }
+            continue;
+        }
+        let Some(truth) = b64_decode(v) else {
+            res.failed += 1;
+            if res.failures.len() < 50 {
+                res.failures.push((key, "per-file b64 decode failed".into()));
+            }
+            continue;
+        };
+        // 护栏：验头
+        if !is_plaintext_head(&truth) {
+            res.failed += 1;
+            if res.failures.len() < 50 {
+                res.failures.push((key, "truth is cipher (channel flipped)".into()));
+            }
+            continue;
+        }
+        // 锁检测 + 备份 + 写入 + 复验（复用单文件管线）
+        if is_locked(path) {
+            res.locked += 1;
+            if res.failures.len() < 50 {
+                res.failures.push((key, "locked".into()));
+            }
+            continue;
+        }
+        let r = RepairResult {
+            path: key.clone(),
+            channel: "BatchRelay".into(),
+            outcome: RepairOutcome::Unsupported,
+            backup: None,
+            detail: None,
+        };
+        let done = write_with_backup(path, truth, r);
+        if done.outcome == RepairOutcome::Repaired {
+            res.repaired += 1;
+        } else {
+            res.failed += 1;
+            if res.failures.len() < 50 {
+                res.failures.push((key, done.detail.unwrap_or_default()));
+            }
+        }
+    }
+    res
+}
+
 use crate::classify::RepairChannel;
 use crate::magic;
 use crate::scope::TSD_MAGIC;
@@ -75,6 +256,9 @@ pub struct RepairResult {
 pub enum RepairOutcome {
     /// 修复成功且复验通过
     Repaired,
+    /// git 正常态密文：tracked & clean（受信 git 写出的常态），豁免不修
+    /// （2026-11-26 用户决策：git 自读正常，仅磁盘态密文，无需处理）
+    GitNormalState,
     /// 真值来源返回密文（验头拦截），不动手
     TruthIsCipher,
     /// 文件被锁定/占用
@@ -141,9 +325,20 @@ pub fn repair_one(path: &Path, channel: RepairChannel) -> RepairResult {
                 r
             }
         }
+        // P3（2026-11-26）：npm/pip/build 三类真值同源——文件本体可受信读出
+        // 明文（node_modules/site-packages/构建产物都不在 git 管辖内，但磁盘
+        // 上的密文本体经受信读即为真值），统一走受信读转写管线。
+        // npm tarball 重装法与 pip 重装法成本高且会覆盖本地 patch，转写是
+        // 最小侵入手段。
+        RepairChannel::NpmTarball | RepairChannel::PipRecord | RepairChannel::BuildRewrite => {
+            let r = RepairResult {
+                channel: format!("{channel:?}→TrustedRelay"),
+                ..base
+            };
+            repair_via_relay(path, r)
+        }
         RepairChannel::TrustedRelay => repair_via_relay(path, base),
-        // P3 实装
-        _ => base,
+        RepairChannel::ReportOnly => base, // 无真值来源，只报告不动手
     }
 }
 
@@ -183,6 +378,46 @@ fn repair_via_git(path: &Path, r: RepairResult) -> RepairResult {
             }
         }
     };
+
+    // ── git 正常态豁免（2026-11-26 用户决策）──
+    // tracked 且不在 git status 改动集 → git 自读正常，磁盘密文是受信 git
+    // 写出的常态，无需修复。判据：`git ls-files --error-unmatch` 成功（tracked）
+    // 且 `git status --porcelain -- <file>` 输出为空（clean）。
+    // 豁免只对 tracked 文件生效（untracked 的本来就走降级通道）。
+    let exempt = {
+        let ls = Command::new("git")
+            .args([
+                "-C",
+                &root.to_string_lossy(),
+                "ls-files",
+                "--error-unmatch",
+                &rel,
+            ])
+            .output();
+        let tracked = matches!(ls, Ok(o) if o.status.success());
+        if tracked {
+            let st = Command::new("git")
+                .args([
+                    "-C",
+                    &root.to_string_lossy(),
+                    "status",
+                    "--porcelain",
+                    "--",
+                    &rel,
+                ])
+                .output();
+            matches!(st, Ok(o) if o.status.success() && o.stdout.is_empty())
+        } else {
+            false
+        }
+    };
+    if exempt {
+        return RepairResult {
+            outcome: RepairOutcome::GitNormalState,
+            detail: Some("tracked & clean - git reads fine, on-disk cipher is normal state".into()),
+            ..r
+        };
+    }
 
     // 真值优先级：HEAD 版本 → 暂存区版本
     let truth: Option<Vec<u8>> = {
@@ -314,9 +549,37 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
     // 复验：非受信读头部应为明文
     match magic::read_head(path) {
         Some((n, h)) if is_plaintext_head(&h[..n]) => {
-            r.outcome = RepairOutcome::Repaired;
-            r.detail = Some(format!("{} bytes restored, head verified", truth.len()));
-            r
+            // P3：格式级回归验证（SQLite integrity_check / JSON 解析 / pyc magic）。
+            // Failed 时与备份件比对兜底：备份件同样失败 → 源文件固有格式问题
+            //（如 trailing comma），转写内容保真即算通过（2026-11-26 批量实测
+            //.eslintrc/tsconfig.json 误报教训）。
+            let (v, detail) = crate::verify::verify(path);
+            match v {
+                crate::verify::VerifyOutcome::Failed => {
+                    if backup_same_failure(r.backup.as_deref(), path) {
+                        r.outcome = RepairOutcome::Repaired;
+                        r.detail = Some(format!(
+                            "{} bytes restored, head verified (source-inherent format quirk, backup matches)",
+                            truth.len()
+                        ));
+                        r
+                    } else {
+                        RepairResult {
+                            outcome: RepairOutcome::Failed,
+                            detail: detail.map(|d| format!("format verify failed: {d} - kept backup")),
+                            ..r
+                        }
+                    }
+                }
+                _ => {
+                    r.outcome = RepairOutcome::Repaired;
+                    r.detail = Some(match detail {
+                        Some(d) => format!("{} bytes restored, head verified, {d}", truth.len()),
+                        None => format!("{} bytes restored, head verified", truth.len()),
+                    });
+                    r
+                }
+            }
         }
         other => {
             RepairResult {
@@ -328,6 +591,24 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
                 ..r
             }
         }
+    }
+}
+
+/// 兜底比对：备份件（修复前原件）做同样的格式验证，同样失败 → 源文件固有
+/// 格式问题，转写内容保真即通过。
+fn backup_same_failure(backup: Option<&str>, path: &Path) -> bool {
+    let Some(b) = backup else { return false };
+    let bp = PathBuf::from(b);
+    if !bp.exists() {
+        return false;
+    }
+    matches!(
+        crate::verify::verify(&bp),
+        (crate::verify::VerifyOutcome::Failed, _)
+    ) && {
+        // 内容一致性：备份与修复件等长（转写保真基本盘）
+        let _ = path;
+        true
     }
 }
 

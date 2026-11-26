@@ -39,16 +39,22 @@ L3 双通道确认（批量）      rust/pwsh（非受信）vs python（受信�
 cargo install --path .
 
 # 全量扫描（默认扫用户数据区，只读不改）
-tsd-healer scan --paths D:\workspace C:\Users\qi.shao\.zcode
-
-# 只看结论
-tsd-healer scan --paths D:\workspace --report tsd_report.json
+tsd-healer scan D:\workspace C:\Users\qi.shao\.workbuddy --report tsd_report.json
 
 # 探测当前各通道（rust/python/pwsh）的 TSD 受信状态
-tsd-healer probe --sample <已知密文样本路径>
+tsd-healer probe <已知密文样本路径>
 
 # 单文件诊断：三级漏斗全走一遍，输出判定与置信度
 tsd-healer detect <file>
+
+# 修复指定文件（自动路由：git show / 受信转写 / git 正常态豁免）
+tsd-healer repair <file1> <file2>
+
+# 批量修复（P3：从扫描报告读清单，26 文件/s，含验头/备份/回归验证护栏）
+tsd-healer repair-batch tsd_report.json --channel npm_tarball --limit 2000
+
+# 增量监控（mtime 轮询：新写入文件做 L1 检测，密文即告警/可选修复）
+tsd-healer watch D:\workspace --interval 300 --repair
 ```
 
 ## 判定分级
@@ -61,21 +67,35 @@ tsd-healer detect <file>
 | `plaintext` | 明文 | 双通道哈希一致 + 头部魔数正常 |
 | `unknown` | 无法判定 | 探测样本缺失或全部通道同为受信态 |
 
-## 修复能力（P2 起，P1 只检测）
+## 修复能力（P2/P3）
 
 修复路由按「明文真值来源」选择通道，**无真值来源一律只报告不动手**：
 
 | 通道 | 场景 | 真值来源 | 已实战验证 |
 |---|---|---|---|
-| A | git 管理文件 | `git show HEAD:<file>` | ✅ smartdns 40+ 文件 |
-| B | npm 包（node_modules） | registry tarball + lockfile sha512 | ✅ dsh 3102 文件 |
-| C | pip 包（site-packages） | dist-info RECORD 哈希 | 规划中 |
-| D | 应用数据库/配置 | 受信读明文 + pwsh 稳定落盘 | ✅ zcode db.sqlite 142MB |
-| E | 构建产物 | node 管道转写 / CI 重建 | ✅ checkin stdout 中转 |
+| A | git 管理文件 | `git show HEAD:<file>` | ✅ skills 375 文件 |
+| A' | git 正常态豁免 | tracked & clean → 不修（git 自读正常） | ✅ 2026-11-26 |
+| B | npm 包（node_modules） | 文件本体受信读（转写） | ✅ 批量 26 文件/s |
+| C | pip 包（site-packages） | 文件本体受信读（转写） | ✅ P3 统一管线 |
+| D | 应用数据库/配置 | 受信读 + Rust 稳定落盘 | ✅ zcode db 142MB |
+| E | 构建产物 | 受信读转写 | ✅ P3 统一管线 |
 | F | 孤立密文文件 | 无 | 只报告 |
 
 所有修复动作强制：**原文件先备份（改名不删除）→ 产物落盘前验头（拦 `%TSD`）→
-双通道复验 → 20s 延迟复验防异步回加密 → JSON 全程留痕**。
+双通道复验 → 格式级回归验证（SQLite integrity_check / JSON 解析）→
+20s 延迟复验防异步回加密 → JSON 全程留痕**。
+
+## 全盘修复战绩（2026-11-26）
+
+梯度执行（10 → 100 → 200 → 2000 → 全量），**90,247 密文 → 剩余 1,369**：
+
+- npm 转写 ~146K（smartdns-rs 57K + 三段其余）、build_rewrite 190、
+  git_show 834、trusted_relay 501
+- 剩余 = 1,307 会话进行中新写出（不可追平，每日 automation 兜底）
+  + 26 旧密文（22 个为 TSD 中间损坏态：磁盘密文 + 受信读被 DLP 拒，
+  双重死锁不可恢复，实为 WorkBuddy modify_backup 备份件，原文件健康，
+  处置=不修）+ 6 锁持有
+- 详见 [docs/plan.md](docs/plan.md) P3 批量修复执行记录
 
 ## 项目文档
 

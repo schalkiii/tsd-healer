@@ -10,7 +10,12 @@ pub const TSD_MAGIC: &[u8; 16] = b"%TSD-Header-###%";
 pub fn is_forbidden(p: &Path) -> bool {
     for comp in p.components() {
         if let Some(s) = comp.as_os_str().to_str() {
-            if s.eq_ignore_ascii_case(".ipgsd") {
+            // 组件级匹配（.IPGSD 目录）+ 文件名后缀匹配（xxx.md.IPGSD——
+            // 2026-11-26 批量修复实测：modify_backup 下的 IPGSD 元数据文件
+            // 以后缀形式存在，组件精确匹配漏判，python 读被 DLP Permission
+            // denied 拦截）
+            let lower = s.to_ascii_lowercase();
+            if lower == ".ipgsd" || lower.ends_with(".ipgsd") {
                 return true;
             }
         }
@@ -63,8 +68,10 @@ pub fn decide(p: &Path, is_dir: bool) -> ScopeDecision {
     }
 
     // 本工具自己的备份文件跳过：备份是密文原件的改名，再扫会命中、再修会
-    // 产生 bak-of-bak 链式备份（2026-11-25 批量修复实测）
-    if lower.contains(".tsd-healer-bak-") {
+    // 产生 bak-of-bak 链式备份（2026-11-25 批量修复实测）。
+    // 同类规则覆盖手工备份目录命名（.mcp-cipher-bak-* 等，2026-11-26 实测：
+    // 密文备份件不该计入待修目标）
+    if lower.contains(".tsd-healer-bak-") || lower.contains("cipher-bak-") {
         return ScopeDecision::Skip;
     }
 
@@ -185,5 +192,28 @@ mod tests {
     fn profiles() {
         assert_eq!(path_profile(Path::new("D:/w/p/node_modules/x/y.js")), PathProfile::NpmPackage);
         assert_eq!(path_profile(Path::new("C:/Users/q/.zcode/cli/db/db.sqlite")), PathProfile::AppData);
+    }
+}
+
+#[cfg(test)]
+mod ipgsd_suffix_tests {
+    use super::*;
+
+    #[test]
+    fn ipgsd_suffix_files_are_forbidden() {
+        // IPGSD 后缀文件（xxx.md.IPGSD）与目录（.IPGSD/）都必须被红线拦截
+        // （2026-11-26 批量修复实测：组件精确匹配漏掉后缀形式）
+        assert_eq!(
+            decide(Path::new("C:/x/modify_backup/11.d.abc.Lint规则.md.IPGSD"), false),
+            ScopeDecision::Forbidden
+        );
+        assert_eq!(
+            decide(Path::new("C:/x/.IPGSD/data"), false),
+            ScopeDecision::Forbidden
+        );
+        assert_eq!(
+            decide(Path::new("C:/x/normal.md.ipgsd"), false),
+            ScopeDecision::Forbidden
+        );
     }
 }

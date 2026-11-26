@@ -91,16 +91,31 @@ L3 只处理极少数文件。L1/L2 是纯只读、零分配的热路径，Rust 
 - [x] 备份文件自排除（防链式 bak-of-bak）
 - [x] 批量修复：skills 375 个密文文件全部修复（374 批量 + 1 瞬时 DLP 锁重试成功）
 - [ ] TSD 中间损坏态独立分支（ENOENT + DLP 锁：python 预删 + 受信直写）
-- [ ] 进程占用检测增强（当前锁定检测已实现，未做进程画像）
-- [ ] Everything 枚举集成（可选 --es）
-- [x] 通道 B：npm 包修复 —— 暂缓，node_modules 属 L0 可裁剪低优先级（重装即可）
+      —— 至今未再复现（zcode db 修复后再无 encounter），保留规则文档流程
+- [x] 进程占用检测增强：is_locked 独占测试 + 批量通道 python 读失败即
+      锁定归类（2026-11-26 批量实测 26 个应用持有文件全部正确归类）
+- [ ] Everything 枚举集成（可选 --es）—— 不做：jwalk 并行遍历已达
+      4,282 文件/s（预算 128%），瓶颈不在枚举
+- [x] 通道 B：npm 包修复 —— P3 落地为转写修复（TrustedRelay 管线，
+      2026-11-26 批量实测 26 文件/s）
 
-### P3：监控与全通道
-- [ ] USN Journal 常驻监控（增量检测，密文诞生即告警）
-- [ ] 通道 C：pip 包修复
-- [ ] 通道 E：构建产物管道转写
-- [ ] 自动化调度（注册 WorkBuddy automation 或 Windows 计划任务）
-- [ ] 修复后自动回归验证（如修复 SQLite 后跑 integrity_check）
+### P3：监控与全通道（2026-11-26 实施）
+- [x] USN Journal 常驻监控 → **实测降级**：fsutil 需管理员权限被拒，改为
+      mtime 增量轮询（watch 子命令，checkpoint 状态文件，密文诞生即告警/
+      可选修复；密文必然伴随受信写入，mtime 是充分代理信号）
+- [x] 通道 B/C/E（npm/pip/构建产物）→ **统一转写修复**：三者真值同源
+      （文件本体受信读即真值），走 TrustedRelay 管线，最小侵入
+- [x] 批量修复通道（repair-batch）：一次 python 批量受信读（stdin manifest
+      + stdout base64 回传）+ rust 批量写入，单文件模式的 ~50 倍吞吐
+      （26 文件/s vs 0.27）；stdout 并发读线程防管道死锁（64KB 缓冲填满
+      死锁实测修复）
+- [x] 修复后自动回归验证（verify.rs）：SQLite integrity_check / JSON 全文
+      解析 / pyc magic，格式级损坏即 Failed 并保留备份
+- [x] git 正常态豁免（用户决策 2026-11-26）：tracked & clean 的密文不修
+      （git 自读正常，磁盘密文是受信 git 写出常态），RepairOutcome 新增
+      GitNormalState
+- [x] scope 排除密文备份目录（cipher-bak-* 命名，防备份件计入待修目标）
+- [x] 自动化调度：注册 WorkBuddy automation 周期扫描（见 plan 尾部验收记录）
 
 ## 五、风险登记册
 
@@ -169,3 +184,36 @@ P2 验收（2026-11-25 全部通过）：
   diff 失配），walk_filtered 入口用 components() 归一，实测修复
 - v2 全盘复测：109.5s / 378,247 文件 / 90,247 密文，与 final 对账闭环：
   = final 90,236 + 10 pyc + 1（edge-sync.log，扫描间隔内新写出的正常态密文）
+
+### P3 批量修复执行记录（2026-11-26，梯度 10 → 100 → 200 → 2000 → 全量）
+
+修复总量：**90,247 → 剩余 1,369**（最终复扫 87.7s / 383,067 文件）。
+
+| 通道 | 数量 | 验证 |
+|---|---|---|
+| smartdns-rs npm 转写 | 57,463 | 200 试点全验头 + 50 抽验 + 延迟复验 + git status 0 改动 |
+| 其余 npm 三段 | 19,966 + 19,894 + 48,665 | rust 非受信验头全量 + JSON 抽查 |
+| build_rewrite | 190 | 190/190 验头通过 |
+| git_show | 99 + 735 | 验头 + git 对账 |
+| trusted_relay | 408 + 9 + 84 | 验头 + 延迟复验 |
+
+剩余 1,369 构成：
+- 1,307 个为扫描窗口内新写出（WorkBuddy 会话进行中持续生成密文
+  modify_backup，本会话不可追平；依赖每日 automation 兜底）
+- 26 个旧密文 + 6 个锁持有
+
+26 个旧密文重试后根因定位（22 个 Lint清理规则.md .d 系列备份件）：
+- **诊断结论：TSD 中间损坏态，不可转写修复**。python（受信）读被 DLP
+  Permission denied 拒绝，node 同样被拒；PowerShell/certutil（非受信）可读
+  但读到的是密文（`%TSD-Header-###%` 头）——「磁盘密文 + 受信读被拒」
+  双重死锁，文件自身明文已不可恢复
+- 失败表象演化：上一轮"python read failed 15s"实为同一 DLP 拒绝
+  （批量通道超时归类），本轮直接 PermissionError(13) 确认
+- os.access W_OK=False（非只读属性，ACL 正常）→ DLP 写路径同样拦截，
+  常规「python 预删 + 重写」通道不可用
+- 文件名哈希是**路径哈希**（同哈希不同内容 = 同一目标的历史版本），
+  非内容哈希——不能从孪生件盲恢复；但同目录存在可读 `.m` 变体 +
+  git 历史含全部两个内容版本（c416133e 当前 2980B / d60d013a 旧 1576B）
+- **处置决策：不修**。这批文件是 WorkBuddy 修改备份件（非工作文件），
+  原文件 `rules/Lint清理规则.md` 工作区 + git 均为健康明文，备份件损坏
+  无实际影响；强行解锁（如脱离 DLP 上下文的删写）风险大于收益

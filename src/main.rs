@@ -12,7 +12,9 @@ mod repair;
 mod report;
 mod scan;
 mod scope;
+mod verify;
 mod walk;
+mod watch;
 
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
@@ -67,6 +69,39 @@ enum Command {
         #[arg(long)]
         no_delay_check: bool,
     },
+    /// 增量监控（mtime 轮询：checkpoint 后新写入的文件做 L1 检测，密文即告警）
+    Watch {
+        /// 监控根路径（可多个）
+        #[arg(required = true)]
+        paths: Vec<PathBuf>,
+        /// 轮询间隔秒数
+        #[arg(long, default_value_t = 300)]
+        interval: u64,
+        /// 发现密文自动修复（含 git 正常态豁免）
+        #[arg(long)]
+        repair: bool,
+    },
+    /// 批量修复（从扫描报告读密文清单，python 批量受信读 + rust 批量写入，
+    /// 单文件通道的 50~100 倍吞吐；git 豁免与验头护栏不变）
+    RepairBatch {
+        /// 扫描报告 JSON（findings 里的 confirmed-cipher/confirmed-partial）
+        report: PathBuf,
+        /// 只修该通道（trusted_relay/npm_tarball/pip_record/build_rewrite/git_show）
+        #[arg(long)]
+        channel: Option<String>,
+        /// 路径包含该子串才修
+        #[arg(long)]
+        repo: Option<String>,
+        /// 本批数量上限（默认 2000）
+        #[arg(long, default_value_t = 2000)]
+        limit: usize,
+        /// 跳过前 N 个（分批续修）
+        #[arg(long, default_value_t = 0)]
+        offset: usize,
+        /// 修复完成后延迟 20s 抽验（默认开）
+        #[arg(long)]
+        no_delay_check: bool,
+    },
 }
 
 fn main() {
@@ -86,6 +121,10 @@ fn main() {
             0
         }
         Command::Repair { files, no_delay_check } => repair_cmd(files, no_delay_check),
+        Command::Watch { paths, interval, repair } => watch::run(&paths, interval, repair),
+        Command::RepairBatch { report, channel, repo, limit, offset, no_delay_check } => {
+            repair_batch_cmd(&report, channel.as_deref(), repo.as_deref(), limit, offset, no_delay_check)
+        }
     };
     std::process::exit(code);
 }
@@ -122,4 +161,129 @@ fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool) -> i32 {
 
     let failed = results.iter().filter(|r| r.outcome != repair::RepairOutcome::Repaired).count();
     if failed == 0 { 0 } else { 1 }
+}
+
+fn repair_batch_cmd(
+    report: &std::path::Path,
+    channel: Option<&str>,
+    repo: Option<&str>,
+    limit: usize,
+    offset: usize,
+    no_delay_check: bool,
+) -> i32 {
+    use std::path::PathBuf;
+
+    // 读报告（rust 写出的明文 JSON）
+    let Ok(raw) = std::fs::read(report) else {
+        eprintln!("读报告失败: {}", report.display());
+        return 1;
+    };
+    let Ok(v) = serde_json::from_slice::<serde_json::Value>(&raw) else {
+        eprintln!("报告 JSON 解析失败");
+        return 1;
+    };
+    let Some(findings) = v["findings"].as_array() else {
+        eprintln!("报告无 findings");
+        return 1;
+    };
+
+    // 提取目标：confirmed-cipher / confirmed-partial，过滤通道与仓库
+    let mut targets: Vec<PathBuf> = Vec::new();
+    for f in findings {
+        let verdict = f["verdict"].as_str().unwrap_or_default();
+        if verdict != "confirmed-cipher" && verdict != "confirmed-partial" {
+            continue;
+        }
+        if let Some(ch) = channel {
+            let actual = f["classify"]["channel"].as_str().unwrap_or_default();
+            if actual != ch {
+                continue;
+            }
+        }
+        let Some(p) = f["path"].as_str() else { continue };
+        if let Some(r) = repo {
+            if !p.contains(r) {
+                continue;
+            }
+        }
+        targets.push(PathBuf::from(p.replace('/', std::path::MAIN_SEPARATOR_STR)));
+    }
+    let total = targets.len();
+    let batch: Vec<PathBuf> = targets.into_iter().skip(offset).take(limit).collect();
+    println!("[batch] 候选 {total}（offset {offset}），本批 {}", batch.len());
+    if batch.is_empty() {
+        return 0;
+    }
+
+    // 前提：python 受信探测（批量读的可靠性保证）
+    let sample = std::path::PathBuf::from(scan::DEFAULT_CIPHER_SAMPLE);
+    if sample.exists() {
+        let probe = dual::probe_channels(&sample);
+        if !probe.python_trusted {
+            eprintln!("[batch] python 通道当前非受信，中止（密文读不出真值）");
+            return 2;
+        }
+    }
+
+    // 分片执行（每片 2000，防单次 python 内存/传输超限）
+    let mut total_ok = 0usize;
+    let mut total_fail = 0usize;
+    let mut total_locked = 0usize;
+    let mut repaired_paths: Vec<String> = Vec::new();
+    for chunk in batch.chunks(2000) {
+        let t0 = std::time::Instant::now();
+        let r = repair::repair_batch(chunk);
+        println!(
+            "[batch] 片 {} 文件: 修复 {} / 锁定 {} / 失败 {}（{:.1}s）",
+            chunk.len(), r.repaired, r.locked, r.failed,
+            t0.elapsed().as_secs_f64()
+        );
+        total_ok += r.repaired;
+        total_locked += r.locked;
+        total_fail += r.failed;
+        for (p, reason) in r.failures.iter().take(10) {
+            eprintln!("   ✗ {p}: {reason}");
+        }
+        if r.failures.len() > 10 {
+            eprintln!("   … 其余 {} 条略", r.failures.len() - 10);
+        }
+    }
+
+    println!("[batch] 总计: 修复 {total_ok} / 锁定 {total_locked} / 失败 {total_fail}");
+    let next = offset + total_ok + total_fail + total_locked;
+    if next < total {
+        println!("[batch] 续修: --offset {next} --limit {limit}");
+    }
+
+    // 延迟复验（抽验前 100 个修复件）
+    if !no_delay_check && total_ok > 0 {
+        println!("[batch] 20s 延迟复验（抽验修复件头部）…");
+        std::thread::sleep(std::time::Duration::from_secs(20));
+        // 复用 batch 内文件的验头：直接对 chunk 内文件抽查
+        let mut bad = 0;
+        let sample_n = total_ok.min(100);
+        let mut checked = 0;
+        'outer: for chunk in batch.chunks(2000) {
+            for p in chunk {
+                if checked >= sample_n {
+                    break 'outer;
+                }
+                if let Some((n, h)) = magic::read_head(p) {
+                    checked += 1;
+                    if n >= 16 && h[..16] == crate::scope::TSD_MAGIC[..] {
+                        bad += 1;
+                        eprintln!("   ⚠ 疑似回加密: {}", p.display());
+                    }
+                }
+            }
+        }
+        if bad == 0 {
+            println!("[batch] 延迟复验通过（抽验 {checked} 个，无回加密）");
+        } else {
+            eprintln!("[batch] ⚠ {bad} 个疑似回加密，需人工检查");
+        }
+    }
+
+    let _ = &mut repaired_paths;
+    if total_fail == 0 { 0 } else { 1 }
 }
