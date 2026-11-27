@@ -1,6 +1,6 @@
 # tsd-healer 项目交接文档（HANDOFF）
 
-> 生成时间：2026-11-27 12:36 | 版本：v1.0.0（commit 417a660）| 作者：WorkBuddy 会话（skills workspace）
+> 生成时间：2026-11-27 12:36 | 最近更新：2026-11-27 14:00（v1.1.0 整改轮后同步）| 版本：v1.1.0（commit 8f7fd40）
 > 用途：供后续任意 agent / 会话无损接手 tsd-healer 项目。本文只做索引与关键机制提炼，
 > 详细内容一律引用既有工件路径，不重复正文。
 
@@ -12,7 +12,7 @@
 
 - **问题背景**：本机装有深信服 TSD 透明加密。受信进程（git/node 等）写出的文件以密文落盘；密文被非受信进程读改写后会损坏；部分场景（modify_backup 等）会持续产生密文，需要持续治理。
 - **工具能力**：三级漏斗检测（L1 魔数 → L2 熵抽验 → L3 双通道哈希）+ 四通道修复（npm 转写 / git show / trusted relay / build 脚本）+ 验证回归 + mtime 监控 + 定时兜底。
-- **当前状态**：v1.0.0，全盘 90,247 密文治理至常态水位（会话期密文不可追平，每日 automation 兜底），11 commits，远端已同步。
+- **当前状态**：v1.1.0，全盘 90,247 密文治理至常态水位（会话期密文不可追平，每日 automation 兜底），14 commits，远端已同步。
 
 ## 2. 仓库信息
 
@@ -20,9 +20,9 @@
 |---|---|
 | 本地路径 | `D:\workspace\tsd-healer` |
 | 远端 | `https://github.com/schalkiii/tsd-healer.git`（私有，master 分支） |
-| 当前 HEAD | `417a660`（docs: R7 清理执行记录入库） |
+| 当前 HEAD | `8f7fd40`（v1.1.0 审计整改轮） |
 | 语言/构建 | Rust，`cargo build --release` |
-| 测试门禁 | `cargo test`（20 单测 + 4 E2E）+ `cargo clippy -- -D warnings` 零警告 |
+| 测试门禁 | `cargo test`（20 单测 + 8 E2E：scan_e2e 4 + repair_e2e 4）+ `cargo clippy -- -D warnings` 零警告 |
 
 ### 目录结构
 
@@ -85,6 +85,8 @@ tsd-healer watch
 | perf | 492f965 | 审计驱动 8 项优化（jwalk 剪枝/L3 并行/缓存等），116s → 88s |
 | v1.0.0 | 7c1d0cc | 审计驱动加固轮 R1-R6（python stdin 纪律/watch 路径/死代码/文档/测试） |
 | 清理 | 417a660 | R7：135MB 报告 + backup-archive/ + 1,651 个 bak 全删 |
+| v1.0.1 | 5ad57d8 | 遗留项补完：python_head16 超时失效修复、死代码清理补完、文档漂移修正 |
+| v1.1.0 | 8f7fd40 | 审计整改 R1-R5：repair-batch git 正常态豁免、复验只查修复件、修复管线 E2E ×4 |
 
 ## 6. 运行时环境要点（本机特有）
 
@@ -96,10 +98,17 @@ tsd-healer watch
 
 ## 7. 已知未决项 / 后续方向
 
-- **会话期密文常态**：每日 03:30 automation 兜底运行中（含 repair-batch），无需人工干预；如发现大面积异常增长再排查。
-- **audit 报告 R 系列已全部闭环**（R1-R7），无遗留待办。
-- **可选演进**（未承诺）：USN Journal 监控、Everything 加速、pip 通道补全——见 docs/AUDIT-REPORT-2026-11-25.md。
+- **会话期密文常态**：每日 03:30 automation 兜底运行中（含 repair-batch，v1.1.0
+  起批量通道自动豁免 git 正常态密文，不再产生无谓 bak 累积），无需人工干预；
+  如发现大面积异常增长再排查。
+- **audit 报告**：2026-11-25 轮（R1-R7）与 2026-11-27 轮（R1-R5）均已闭环，
+  无遗留待办；可选不排期项见 docs/AUDIT-REPORT-2026-11-27.md 尾部。
+- **automation 汇报落点**：每日任务的汇报仍写入 skills workspace memory
+  （迁移前路径），可考虑改指本仓库 .workbuddy/memory/（WorkBuddy 侧配置，
+  本仓库不可改）。
 - **本机 TSD 规则总纲**：`D:\workspace\skills\rules\TSD透明加密环境规则.md`（v5.2，481 行）——工具行为与其保持一致，改工具前先读。
+  2026-11-27 新实测事实可增补：受信进程读非受信进程写出的 %TSD 头假件会被
+  DLP 拒（篡改防御），非受信读原样返回（详见本仓库 plan.md v1.1.0 节）。
 
 ## 8. 记忆体系索引
 
