@@ -5,3 +5,4 @@ perf_report*.json
 *_report*.json
 backup-archive/
 .e2e-scratch/
+.commit-out.txt
