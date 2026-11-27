@@ -238,3 +238,63 @@ fn repair_batch_git_exempt_and_head_guard() {
     assert_eq!(fs::read(&untracked).unwrap(), before_untracked, "失败件不应被改写");
     assert_eq!(bak_count(&repo), 0, "全批不应产生备份");
 }
+
+#[test]
+fn repair_batch_skips_already_plaintext_targets() {
+    let tmp = ScratchDir::new("plain-skip");
+    // 非 git 目录两个目标，报告均为 confirmed-cipher：
+    // - plain.bin 头部明文 = 报告过期态（扫描后已修复/重跑同一份报告）
+    // - cipher.bin 仍是 %TSD 头假件，应留在批次走原分诊（锁定/失败）
+    let dir = tmp.path().join("data");
+    fs::create_dir_all(&dir).unwrap();
+    let plain = dir.join("plain.bin");
+    let cipher = dir.join("cipher.bin");
+    fs::write(&plain, TRUTH_V1).unwrap();
+    fs::write(&cipher, fake_cipher(0xDD)).unwrap();
+
+    let fwd = |p: &Path| p.to_string_lossy().replace('\\', "/");
+    let report = serde_json::json!({
+        "findings": [
+            { "path": fwd(&plain), "verdict": "confirmed-cipher",
+              "classify": { "channel": "trusted_relay" } },
+            { "path": fwd(&cipher), "verdict": "confirmed-cipher",
+              "classify": { "channel": "trusted_relay" } },
+        ]
+    });
+    let report_path = tmp.path().join("report.json");
+    fs::write(&report_path, serde_json::to_string(&report).unwrap()).unwrap();
+
+    let out = bin()
+        .arg("repair-batch")
+        .arg(&report_path)
+        .arg("--no-delay-check")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+
+    // 幂等过滤：已明文件跳过转写（不进批、不产生 bak、内容不变）
+    assert!(
+        stdout.contains("候选 2"),
+        "应读到全部候选: {stdout}"
+    );
+    assert!(
+        stdout.contains("已明文跳过 1"),
+        "已明文目标应被跳过: {stdout}"
+    );
+    assert!(
+        stdout.contains("修复 0"),
+        "已明文目标不应被转写: {stdout}"
+    );
+    // 假密文件留在批次：python 读被 DLP 拒 → 锁定，或假密文字节 → 验头拦 → 失败
+    assert!(
+        stdout.contains("锁定 1") || stdout.contains("失败 1"),
+        "密文假件应为锁定或失败: {stdout}"
+    );
+    assert!(
+        out.status.code() == Some(0) || out.status.code() == Some(1),
+        "锁定=0 / 失败=1，均合法: {:?}",
+        out.status.code()
+    );
+    assert_eq!(fs::read(&plain).unwrap(), TRUTH_V1, "已明文件不应被改写");
+    assert_eq!(bak_count(&dir), 0, "全批不应产生备份");
+}

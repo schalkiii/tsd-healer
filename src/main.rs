@@ -170,6 +170,15 @@ fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool) -> i32 {
     if failed == 0 { 0 } else { 1 }
 }
 
+/// 批量幂等预检：目标当前头 16 字节仍是 %TSD 魔数才需要进批修复。
+/// 头读不出（锁定/权限）返回 true 保守保留，由批量通道分诊为锁定。
+fn head_is_cipher(path: &std::path::Path) -> bool {
+    match magic::read_head(path) {
+        Some((n, h)) => n >= 16 && h[..16] == crate::scope::TSD_MAGIC[..],
+        None => true,
+    }
+}
+
 fn repair_batch_cmd(
     report: &std::path::Path,
     channel: Option<&str>,
@@ -195,8 +204,9 @@ fn repair_batch_cmd(
     };
 
     // 提取目标：confirmed-cipher / confirmed-partial，过滤通道与仓库
-    // （保留 classify 通道信息——git 正常态豁免只对 git_show 类目标做判定）
-    let mut targets: Vec<(PathBuf, Option<String>)> = Vec::new();
+    // （保留 classify 通道信息——git 正常态豁免只对 git_show 类目标做判定；
+    //   保留部分密文标记——其头部可能本就是明文，幂等过滤不适用）
+    let mut targets: Vec<(PathBuf, Option<String>, bool)> = Vec::new();
     for f in findings {
         let verdict = f["verdict"].as_str().unwrap_or_default();
         if verdict != "confirmed-cipher" && verdict != "confirmed-partial" {
@@ -214,28 +224,42 @@ fn repair_batch_cmd(
                 continue;
             }
         }
-        targets.push((PathBuf::from(p.replace('/', std::path::MAIN_SEPARATOR_STR)), classify_channel));
+        targets.push((
+            PathBuf::from(p.replace('/', std::path::MAIN_SEPARATOR_STR)),
+            classify_channel,
+            verdict == "confirmed-partial",
+        ));
     }
     let total = targets.len();
-    let taken: Vec<(PathBuf, Option<String>)> = targets.into_iter().skip(offset).take(limit).collect();
+    let taken: Vec<(PathBuf, Option<String>, bool)> =
+        targets.into_iter().skip(offset).take(limit).collect();
 
     // git 正常态豁免（与单文件通道同一判据）：tracked & clean 的密文是受信
     // git 写出的常态，批量转写只会制造无意义的备份累积（git 每次写文件落盘
     // 密文 → 每日批次转写 → bak 无限累积），剔除出本批
+    //
+    // 幂等过滤（仅整文件密文）：报告是扫描快照，重跑同一份报告（人工重试/
+    // 断点续跑）时目标可能已修复成明文——rust 侧读头 16 字节无 %TSD 魔数
+    // 即跳过，不再无谓转写（2026-11-27 实测：同报告二跑无谓重写 ~2950 件、
+    // 双份 bak）。头读不出的（锁定/权限）保守保留，交批量通道分诊
     let mut git_exempt = 0usize;
+    let mut already_plain = 0usize;
     let batch: Vec<PathBuf> = taken
         .into_iter()
-        .filter_map(|(p, ch)| {
+        .filter_map(|(p, ch, partial)| {
             if ch.as_deref() == Some("git_show") && repair::is_git_normal_state(&p) {
                 git_exempt += 1;
-                None
-            } else {
-                Some(p)
+                return None;
             }
+            if !partial && !head_is_cipher(&p) {
+                already_plain += 1;
+                return None;
+            }
+            Some(p)
         })
         .collect();
     println!(
-        "[batch] 候选 {total}（offset {offset}），本批 {}（git 正常态豁免 {git_exempt}）",
+        "[batch] 候选 {total}（offset {offset}），本批 {}（git 正常态豁免 {git_exempt}，已明文跳过 {already_plain}）",
         batch.len()
     );
     if batch.is_empty() {
@@ -278,8 +302,9 @@ fn repair_batch_cmd(
     }
 
     println!("[batch] 总计: 修复 {total_ok} / 锁定 {total_locked} / 失败 {total_fail}");
-    // 续修游标 = 本批全部消费量（修复 + 锁定 + 失败 + git 豁免），豁免件已处理不再进下批
-    let next = offset + total_ok + total_fail + total_locked + git_exempt;
+    // 续修游标 = 本批全部消费量（修复 + 锁定 + 失败 + git 豁免 + 已明文跳过），
+    // 豁免/跳过件已处理不再进下批
+    let next = offset + total_ok + total_fail + total_locked + git_exempt + already_plain;
     if next < total {
         println!("[batch] 续修: --offset {next} --limit {limit}");
     }

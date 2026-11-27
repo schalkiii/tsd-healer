@@ -51,7 +51,8 @@ tsd-healer detect <file>
 # 修复指定文件（自动路由：git show / 受信转写 / git 正常态豁免）
 tsd-healer repair <file1> <file2>
 
-# 批量修复（P3：从扫描报告读清单，26 文件/s，含验头/备份/回归验证护栏）
+# 批量修复（P3：从扫描报告读清单，26 文件/s，含验头/备份/回归验证护栏；
+# git 正常态豁免 + 已明文跳过（幂等）——重跑同一份报告不再无谓转写）
 tsd-healer repair-batch tsd_report.json --channel npm_tarball --limit 2000
 
 # 增量监控（mtime 轮询：新写入文件做 L1 检测，密文即告警/可选修复）

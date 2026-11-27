@@ -24,6 +24,7 @@ pub fn run(
     repair: bool,
 ) -> i32 {
     let started = Instant::now();
+    let started_unix = unix_now();
     let sample = cipher_sample.unwrap_or_else(|| PathBuf::from(DEFAULT_CIPHER_SAMPLE));
 
     println!("[L0] 遍历与范围裁剪 …");
@@ -301,7 +302,7 @@ pub fn run(
 
     let report = Report {
         meta: Meta {
-            started: human_now(),
+            started: format_unix(started_unix),
             finished: human_now(),
             duration_secs: started.elapsed().as_secs_f64(),
             paths: paths.iter().map(|p| p.display().to_string()).collect(),
@@ -339,17 +340,21 @@ pub fn run(
     }
 }
 
-fn human_now() -> String {
-    // 当前时刻的本地时间字符串（报告可读性用，非精确时钟）
-    let now = std::time::SystemTime::now()
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
-        .unwrap_or(0);
-    format_unix(now)
+        .unwrap_or(0)
+}
+
+fn human_now() -> String {
+    // 当前时刻的本地时间字符串（报告可读性用，非精确时钟）
+    format_unix(unix_now())
 }
 
 fn format_unix(secs: u64) -> String {
-    // 简易 UTC+8 格式化，避免引入 chrono
+    // 简易 UTC+8 格式化，避免引入 chrono（本机固定 +8 时区）
+    let secs = secs + 8 * 3600;
     let days = secs / 86400;
     let rem = secs % 86400;
     let (h, m, s) = (rem / 3600, (rem % 3600) / 60, rem % 60);
