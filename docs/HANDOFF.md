@@ -1,6 +1,6 @@
 # tsd-healer 项目交接文档（HANDOFF）
 
-> 生成时间：2026-11-27 12:36 | 最近更新：2026-11-27 14:00（v1.1.0 整改轮后同步）| 版本：v1.1.0（commit 8f7fd40）
+> 生成时间：2026-11-27 12:36 | 最近更新：2026-11-27 15:05（v1.1.1 实测整改后同步）| 版本：v1.1.1（commit 413479b）
 > 用途：供后续任意 agent / 会话无损接手 tsd-healer 项目。本文只做索引与关键机制提炼，
 > 详细内容一律引用既有工件路径，不重复正文。
 
@@ -12,7 +12,7 @@
 
 - **问题背景**：本机装有深信服 TSD 透明加密。受信进程（git/node 等）写出的文件以密文落盘；密文被非受信进程读改写后会损坏；部分场景（modify_backup 等）会持续产生密文，需要持续治理。
 - **工具能力**：三级漏斗检测（L1 魔数 → L2 熵抽验 → L3 双通道哈希）+ 四通道修复（npm 转写 / git show / trusted relay / build 脚本）+ 验证回归 + mtime 监控 + 定时兜底。
-- **当前状态**：v1.1.0，全盘 90,247 密文治理至常态水位（会话期密文不可追平，每日 automation 兜底），14 commits，远端已同步。
+- **当前状态**：v1.1.1，全盘 90,247 密文治理至常态水位（会话期密文不可追平，每日 automation 兜底），20 commits，远端已同步。
 
 ## 2. 仓库信息
 
@@ -20,9 +20,9 @@
 |---|---|
 | 本地路径 | `D:\workspace\tsd-healer` |
 | 远端 | `https://github.com/schalkiii/tsd-healer.git`（私有，master 分支） |
-| 当前 HEAD | `8f7fd40`（v1.1.0 审计整改轮） |
+| 当前 HEAD | `413479b`（v1.1.1 实测整改轮） |
 | 语言/构建 | Rust，`cargo build --release` |
-| 测试门禁 | `cargo test`（20 单测 + 8 E2E：scan_e2e 4 + repair_e2e 4）+ `cargo clippy -- -D warnings` 零警告 |
+| 测试门禁 | `cargo test`（20 单测 + 9 E2E：scan_e2e 4 + repair_e2e 5）+ `cargo clippy -- -D warnings` 零警告 |
 
 ### 目录结构
 
@@ -58,7 +58,8 @@ tsd-healer probe <path>          # 探测 python 受信状态
 tsd-healer scan --report D:/workspace/tsd-healer/daily_report.json
 # 注意：--report 路径用正斜杠，反斜杠会被 shell 剥离
 
-# 批量修复（26 文件/s，备份以 *.tsd-healer-bak-<ts> 改名留原目录）
+# 批量修复（26 文件/s，备份以 *.tsd-healer-bak-<ts> 改名留原目录；
+# git 正常态豁免 + 已明文跳过幂等过滤，重跑同一份报告无害）
 tsd-healer repair-batch --report <report.json> --limit 5000
 
 # 监控模式
@@ -70,7 +71,7 @@ tsd-healer watch
 ## 4. 关键机制（必须理解的 5 条）
 
 1. **三级漏斗检测**：L1 魔数（8KB 对齐 + %TSD-Header 头是密文充分判据，但反命题不成立——密文不必 8K 对齐）；L2 熵抽验；L3 双通道哈希（rust 非受信读 vs python 受信读，哈希不同=部分密文）。
-2. **git 正常态豁免**：`.git` 内 tracked & clean 的密文是受信 git 写出常态，git 自读透明，**无需修复**。工作树 tracked & clean 密文同理。
+2. **git 正常态豁免**：`.git` 内 tracked & clean 的密文是受信 git 写出常态，git 自读透明，**无需修复**。工作树 tracked & clean 密文同理。批量通道另有幂等过滤（v1.1.1）：报告是快照，重跑时已明文目标自动跳过（已明文跳过计数），不再无谓转写。
 3. **四通道修复**：npm 转写（npm tgz 真值源）/ git show（git 历史真值源）/ trusted relay（python 受信读→pwsh WriteAllBytes 稳定明文落盘）/ build 脚本重生成。修复前自动备份。
 4. **DLP 拦截三表象**：直接 PermissionError/EPERM、批量通道超时假象、写路径 W_OK=False——同一拦截勿按表象分诊。删除被拦时换通道重试（python → PowerShell → 多轮）。
 5. **会话期密文不可追平**：WorkBuddy 会话活跃期持续生成密文 modify_backup / tool-results，修复速度 < 生成速度，属已知常态。**每日 03:30 automation 兜底**（扫描 + repair-batch --limit 5000）。
@@ -87,6 +88,7 @@ tsd-healer watch
 | 清理 | 417a660 | R7：135MB 报告 + backup-archive/ + 1,651 个 bak 全删 |
 | v1.0.1 | 5ad57d8 | 遗留项补完：python_head16 超时失效修复、死代码清理补完、文档漂移修正 |
 | v1.1.0 | 8f7fd40 | 审计整改 R1-R5：repair-batch git 正常态豁免、复验只查修复件、修复管线 E2E ×4 |
+| v1.1.1 | 413479b | 实测整改：repair-batch 幂等过滤（已明文跳过，同报告三跑 2987 跳过/34 进批）、报告 meta 起止时间+时区双修、E2E +1 |
 
 ## 6. 运行时环境要点（本机特有）
 
@@ -101,6 +103,12 @@ tsd-healer watch
 - **会话期密文常态**：每日 03:30 automation 兜底运行中（含 repair-batch，v1.1.0
   起批量通道自动豁免 git 正常态密文，不再产生无谓 bak 累积），无需人工干预；
   如发现大面积异常增长再排查。
+- **修复备份存量清理（待用户确认）**：全盘 ~158K 个 `.tsd-healer-bak-*`
+  （~1.7 GB）——smartdns-rs 119,536（P3 治理残留）、.mcp-cipher-bak-20261125
+  归档 16,024、.workbuddy 累积 21,883（binaries 13,012 / workspace 8,826）等。
+  v1.1.0 豁免 + v1.1.1 幂等落地后不再新增无谓 bak；存量删除需用户确认
+  （R7 先例：python 批删被 safe-delete 拦时由守卫代删/PowerShell 多轮）。
+  盘点明细见 .workbuddy/memory/2026-11-27.md 实测节。
 - **audit 报告**：2026-11-25 轮（R1-R7）与 2026-11-27 轮（R1-R5）均已闭环，
   无遗留待办；可选不排期项见 docs/AUDIT-REPORT-2026-11-27.md 尾部。
 - **automation 汇报落点**（2026-11-27 用户确认后已改）：每日任务汇报写入本仓库
