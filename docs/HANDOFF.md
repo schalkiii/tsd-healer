@@ -103,12 +103,12 @@ tsd-healer watch
 - **会话期密文常态**：每日 03:30 automation 兜底运行中（含 repair-batch，v1.1.0
   起批量通道自动豁免 git 正常态密文，不再产生无谓 bak 累积），无需人工干预；
   如发现大面积异常增长再排查。
-- **修复备份存量清理（待用户确认）**：全盘 ~158K 个 `.tsd-healer-bak-*`
-  （~1.7 GB）——smartdns-rs 119,536（P3 治理残留）、.mcp-cipher-bak-20261125
-  归档 16,024、.workbuddy 累积 21,883（binaries 13,012 / workspace 8,826）等。
-  v1.1.0 豁免 + v1.1.1 幂等落地后不再新增无谓 bak；存量删除需用户确认
-  （R7 先例：python 批删被 safe-delete 拦时由守卫代删/PowerShell 多轮）。
-  盘点明细见 .workbuddy/memory/2026-11-27.md 实测节。
+- **修复备份存量已清理（2026-11-27 用户确认）**：删除 158,310 个 / ~1.7 GB
+  治理残留（smartdns-rs 119,536、.mcp 归档内 bak 16,024、.workbuddy 21,876
+  等，cmd del + PowerShell 各一轮清零），保留 workbuddy.db 系列 DB 备份 5 +
+  automation prompt 备份 2。v1.1.0 豁免 + v1.1.1 幂等落地后不再新增无谓 bak。
+  `.mcp-cipher-bak-20261125-193738` 快照本体（16,317 个非 bak 文件）保留，
+  待后续单独决策。明细见 .workbuddy/memory/2026-11-27.md。
 - **audit 报告**：2026-11-25 轮（R1-R7）与 2026-11-27 轮（R1-R5）均已闭环，
   无遗留待办；可选不排期项见 docs/AUDIT-REPORT-2026-11-27.md 尾部。
 - **automation 汇报落点**（2026-11-27 用户确认后已改）：每日任务汇报写入本仓库
