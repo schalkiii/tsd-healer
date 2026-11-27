@@ -5,7 +5,7 @@
 ```
 ┌────────────────────────────────────────────────────────────┐
 │                        CLI (clap)                           │
-│   scan / detect / probe / repair(P2) / watch(P3)           │
+│  scan / detect / probe / repair / watch / repair-batch     │
 ├────────────────────────────────────────────────────────────┤
 │  L0 范围裁剪      ScopeFilter                              │
 │  （零 IO）        黑白名单 + 应用画像 + .IPGSD 红线过滤      │
@@ -144,7 +144,7 @@ src/
 ├── verify.rs      修复后格式级回归验证（P3）
 ├── watch.rs       mtime 增量监控 + checkpoint 状态（P3）
 ├── report.rs      JSON 报告 + 控制台摘要
-├── walk.rs        目录遍历（jwalk 并行 + 大小/类型早退）
+├── walk.rs        目录遍历（jwalk 并行 + process_read_dir 真剪枝）
 └── dual_hash.py   内嵌 python 哈希脚本（include_str! 落临时目录执行）
 ```
 

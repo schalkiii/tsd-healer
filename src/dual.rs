@@ -91,13 +91,18 @@ fn python_head16(path: &Path) -> Option<[u8; 16]> {
         let stdin = child.stdin.as_mut().unwrap();
         let _ = writeln!(stdin, "{}", path.display());
     }
-    // 输出仅 32 字符 hex，不会填满管道缓冲——但仍需超时防 DLP 锁挂死
-    let mut out = String::new();
-    {
-        let stdout = child.stdout.take()?;
-        let mut reader = std::io::BufReader::new(stdout);
-        std::io::Read::read_to_string(&mut reader, &mut out).ok()?;
-    }
+    // stdout 必须由读线程并发排空、等待循环只 try_wait：若先 read_to_string
+    // 再等待，python 被 DLP 锁挂死时读侧永久阻塞（无 EOF），超时永不触发
+    // ——与 repair.rs run_python_piped 同一纪律（R1 补完，2026-11-27 复查发现）
+    let stdout_handle = child.stdout.take();
+    let reader = std::thread::spawn(move || {
+        let mut out = String::new();
+        if let Some(mut so) = stdout_handle {
+            use std::io::Read;
+            let _ = so.read_to_string(&mut out);
+        }
+        out
+    });
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
     loop {
         match child.try_wait() {
@@ -118,7 +123,8 @@ fn python_head16(path: &Path) -> Option<[u8; 16]> {
             Err(_) => return None,
         }
     }
-    let s = out.trim().to_string();
+    let s = reader.join().unwrap_or_default();
+    let s = s.trim().to_string();
     if s.len() != 32 {
         return None;
     }

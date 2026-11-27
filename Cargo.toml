@@ -1,6 +1,6 @@
 [package]
 name = "tsd-healer"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "TSD transparent-encryption cipher-file detector and healer (local machine only)"
 license = "SEE LICENSE IN README.md"

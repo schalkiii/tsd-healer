@@ -516,7 +516,7 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
             let (v, detail) = crate::verify::verify(path);
             match v {
                 crate::verify::VerifyOutcome::Failed => {
-                    if backup_same_failure(r.backup.as_deref(), path) {
+                    if backup_same_failure(r.backup.as_deref()) {
                         r.outcome = RepairOutcome::Repaired;
                         r.detail = Some(format!(
                             "{} bytes restored, head verified (source-inherent format quirk, backup matches)",
@@ -557,7 +557,7 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
 /// 兜底比对：备份件（修复前原件）做同样的格式验证，同样失败 → 源文件固有
 /// 格式问题（如 trailing comma），转写内容保真即通过。
 /// 转写保真由验头 + 字节数还原（detail 中的 N bytes restored）保证。
-fn backup_same_failure(backup: Option<&str>, _path: &Path) -> bool {
+fn backup_same_failure(backup: Option<&str>) -> bool {
     let Some(b) = backup else { return false };
     let bp = PathBuf::from(b);
     if !bp.exists() {
@@ -571,8 +571,6 @@ fn backup_same_failure(backup: Option<&str>, _path: &Path) -> bool {
 
 /// base64 解码（无第三方依赖，标准字母表 + padding）。
 fn b64_decode(s: &str) -> Option<Vec<u8>> {
-    let table: Vec<u8> = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-        .to_vec();
     let mut vals = Vec::with_capacity(s.len());
     for c in s.bytes() {
         match c {
@@ -586,7 +584,6 @@ fn b64_decode(s: &str) -> Option<Vec<u8>> {
             _ => return None,
         }
     }
-    let _ = table;
     let mut out = Vec::with_capacity(vals.len() * 3 / 4);
     for chunk in vals.chunks(4) {
         match chunk.len() {

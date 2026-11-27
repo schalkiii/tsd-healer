@@ -217,3 +217,26 @@ P2 验收（2026-11-25 全部通过）：
 - **处置决策：不修**。这批文件是 WorkBuddy 修改备份件（非工作文件），
   原文件 `rules/Lint清理规则.md` 工作区 + git 均为健康明文，备份件损坏
   无实际影响；强行解锁（如脱离 DLP 上下文的删写）风险大于收益
+
+### v1.0.1 遗留项补完轮（2026-11-27，HANDOFF 交接后复查驱动）
+
+逐项核对接手清单：plan 内两个未勾选项（TSD 中间损坏态独立分支、Everything
+集成）均为已定论的「不做/保留文档流程」决策，P3 可选演进（USN/pip）分别已
+降级 mtime 轮询 / 统一进 TrustedRelay 管线——无待开发功能项。复查发现
+v1.0.0 审计整改存在完成度缺口，本轮补完：
+
+- [x] **R1 补完：python_head16 超时失效 bug**——`read_to_string` 在超时循环
+      之前执行，python 被 DLP 锁挂死时读侧永久阻塞（无 EOF），15s 超时永不
+      触发（恰是 R1 要防的场景）。改为读线程并发排空 + try_wait 轮询，
+      与 run_python_piped 同一纪律
+- [x] **R3 补完：死代码清理 4 处残留**——b64_decode 的 `let table`/`let _`
+      死变量、backup_same_failure 未用 `_path` 参数、scope.rs PKG_DIR_NAMES
+      （#[allow(dead_code)] 占位）、scan.rs human_now 未用参数
+- [x] **文档漂移修正**——README「Everything 加速 + USN Journal（P3）」段
+      与实况不符（前者弃用、后者降级 mtime 轮询），改写为实况；architecture
+      CLI 图补 repair-batch、walk.rs 说明改 process_read_dir 真剪枝
+- [x] 仓库卫生：根目录 2 个过期报告 JSON 删除（1.2MB 错名 automation 报告
+      + verify_report.json，均 gitignored，结论已沉淀记忆）
+- 门禁：20 单测 + 4 E2E 全绿、clippy -D warnings 零警告、release 构建通过、
+  真实样本回归（probe：rust 非受信/python 受信/L3 可用；detect：CONFIRMED-CIPHER
+  退出 2）；版本 1.0.0 → 1.0.1

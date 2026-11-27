@@ -301,8 +301,8 @@ pub fn run(
 
     let report = Report {
         meta: Meta {
-            started: human_now(started),
-            finished: human_now(Instant::now()),
+            started: human_now(),
+            finished: human_now(),
             duration_secs: started.elapsed().as_secs_f64(),
             paths: paths.iter().map(|p| p.display().to_string()).collect(),
             channel_probe: probe,
@@ -339,13 +339,12 @@ pub fn run(
     }
 }
 
-fn human_now(t: Instant) -> String {
-    // 用相对起点换算的本地时间字符串（报告可读性用，非精确时钟）
+fn human_now() -> String {
+    // 当前时刻的本地时间字符串（报告可读性用，非精确时钟）
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let _ = t;
     format_unix(now)
 }
 
