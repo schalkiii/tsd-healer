@@ -103,12 +103,13 @@ tsd-healer watch
   如发现大面积异常增长再排查。
 - **audit 报告**：2026-11-25 轮（R1-R7）与 2026-11-27 轮（R1-R5）均已闭环，
   无遗留待办；可选不排期项见 docs/AUDIT-REPORT-2026-11-27.md 尾部。
-- **automation 汇报落点**：每日任务的汇报仍写入 skills workspace memory
-  （迁移前路径），可考虑改指本仓库 .workbuddy/memory/（WorkBuddy 侧配置，
-  本仓库不可改）。
-- **本机 TSD 规则总纲**：`D:\workspace\skills\rules\TSD透明加密环境规则.md`（v5.2，481 行）——工具行为与其保持一致，改工具前先读。
-  2026-11-27 新实测事实可增补：受信进程读非受信进程写出的 %TSD 头假件会被
-  DLP 拒（篡改防御），非受信读原样返回（详见本仓库 plan.md v1.1.0 节）。
+- **automation 汇报落点**（2026-11-27 用户确认后已改）：每日任务汇报写入本仓库
+  `.workbuddy/memory/当日日期.md`（prompt 存 workbuddy.db automations 表，
+  改前备份 automation-backups/tsd-healer-prompt-change-20261127.json）。
+- **本机 TSD 规则总纲**：`D:\workspace\skills\rules\TSD透明加密环境规则.md`——工具行为与其保持一致，改工具前先读。
+  2026-11-27 篡改防御实证已增补进 §3.5（skills 仓库 commit 5240ef5）：受信
+  进程读非受信进程写出的 %TSD 头假件被 DLP 拒，非受信读原样返回（详见本仓库
+  plan.md v1.1.0 节）。
 
 ## 8. 记忆体系索引
 

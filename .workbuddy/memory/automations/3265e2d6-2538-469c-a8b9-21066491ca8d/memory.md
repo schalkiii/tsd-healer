@@ -16,3 +16,10 @@
 - skills 仓库复验 0 密文（2,112 文件全明文），修复有效。
 - 未修复项集中在 .workbuddy 会话活跃文件（edge-sync db-wal/-shm、modify_backup、tool-results），属已知常态。
 - 定时任务 prompt 已更新：扫描 → 读 summary → confirmed_cipher>0 时自动 repair-batch --limit 5000 → 汇总写入 skills memory 当日文件。--report 统一用正斜杠路径。
+
+## 2026-11-27 14:15（任务 prompt 变更，非运行记录）
+
+- 用户确认后更新 WorkBuddy automation prompt（workbuddy.db automations 表，改前整行备份于 automation-backups/tsd-healer-prompt-change-20261127.json）：
+  1. 汇报落点 `D:\workspace\skills\.workbuddy\memory\` → `D:\workspace\tsd-healer\.workbuddy\memory\`（tsd-healer 记忆已迁入本仓库，skills 侧只剩迁移指引）
+  2. 与 v1.1.0 输出对齐：记录 git 正常态豁免计数（tracked & clean 密文自动豁免不修）；明确锁定/豁免不计失败
+- 调度不变：每日 03:30，CWD D:\workspace\tsd-healer，状态 ACTIVE
