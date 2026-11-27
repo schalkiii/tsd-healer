@@ -240,3 +240,31 @@ v1.0.0 审计整改存在完成度缺口，本轮补完：
 - 门禁：20 单测 + 4 E2E 全绿、clippy -D warnings 零警告、release 构建通过、
   真实样本回归（probe：rust 非受信/python 受信/L3 可用；detect：CONFIRMED-CIPHER
   退出 2）；版本 1.0.0 → 1.0.1
+
+### v1.1.0 审计整改轮（2026-11-27，AUDIT-REPORT-2026-11-27 R1-R5 落地）
+
+- [x] **R1 批量 git 正常态豁免**：repair_via_git 的 tracked & clean 判定抽为
+      `tracked_and_clean` / `pub fn is_git_normal_state`；repair-batch 组装批次时
+      对 classify=git_show 的目标先做豁免判定（剔除出批 + 计数），修复
+      BatchResult.git_exempt 死字段；单文件 repair 退出码同步语义（GitNormalState
+      不计失败，豁免=无需修复）。修因：批量通道对 git 正常态密文的无谓转写造成
+      bak 无限累积（11-26 skills 1,651 bak 即此模式）
+- [x] **R2 延迟复验只查修复成功件**：BatchResult.repaired_paths 记录修复件，
+      复验抽样改用该清单——锁定/失败件头仍是密文，按批次顺序抽样会误报
+      「疑似回加密」（11-27 09:59 批次报 5 个疑似回加密与此机制吻合）
+- [x] **R3 DLP 重试语义文档对齐**：README 红线 #4 与 architecture §2.7 #6 的
+      「重试 3 次」承诺改为实况（单次调用记录跳过，瞬时锁由外层重跑批次兜底）
+- [x] **R4 修复管线 E2E**（tests/repair_e2e.rs，4 用例）：tracked & clean 豁免
+      （零改写零备份）/ tracked & dirty 走 git show 真值修复（含备份产生）/
+      untracked 降级中转后护栏拦截 / repair-batch 豁免+护栏复合。暂存目录选址
+      三约束为本机实测：非 %TEMP%（DLP 拦 git 读）、非 target/（路径段触发
+      BuildArtifact 分类走不到 git 通道）、用 .e2e-scratch/（gitignored）
+- [x] **R5 文档杂项**：architecture §2.3 python 措辞对齐 stdin 契约、README
+      watch 退出码行改「无优雅退出码」、batch_repair.py 标注 legacy、
+      report.rs Verdict allow 加 schema 保留注释、magic.rs HeadKind 删 allow
+      （暴露并删除从未构造的 Unknown variant）
+- 新实测事实（E2E 构造过程发现）：**受信进程读非受信进程写出的 %TSD 头假件
+  会被 DLP 拒（git add / python open 均 Permission denied）**——TSD 篡改防御；
+  非受信读原样返回假密文字节。测试借此天然覆盖「验头护栏」与「锁定」路径
+- 门禁：20 单测 + 8 E2E 全绿、clippy -D warnings 零警告、真实样本回归通过；
+  版本 1.0.1 → 1.1.0（批量豁免为新行为，minor bump）

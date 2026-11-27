@@ -65,10 +65,10 @@ tsd-healer watch D:\workspace --interval 300 --repair
 |---|---|---|---|---|---|
 | scan | 无密文无疑似 | 有未确认疑似 | 发现密文（需修复） | — | — |
 | detect | PLAINTEXT | SUSPECT（L3 不可用） | CONFIRMED-CIPHER/PARTIAL | 读取失败 | .IPGSD 红线 |
-| repair | 全部成功 | 有失败 | — | — | — |
+| repair | 全部成功（含 git 正常态豁免） | 有失败 | — | — | — |
 | repair-batch | 无失败 | 有失败 | python 通道非受信（中止） | — | — |
 | probe | 探测完成 | — | — | — | — |
-| watch | Ctrl-C 退出 | — | — | — | — |
+| watch | Ctrl-C 终止（无优雅退出码） | — | — | — | — |
 
 automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = 需人工复核疑似，
 `3/4` = 目标不可诊断（读失败 / 红线路径）。
@@ -123,7 +123,8 @@ automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = �
 1. 绝不读取 `.IPGSD` 文件/目录（会破坏 TSD 解密元数据）
 2. 修复前原文件**只改名备份，永不删除**
 3. 修复中的目标文件被进程锁定 → 警告并跳过，不强解锁
-4. DLP 拦截（Permission denied）→ 重试 3 次，仍失败则记录跳过
+4. DLP 拦截（Permission denied）→ 记录跳过不强来；瞬时锁由外层重跑批次兜底
+   （`repair-batch --offset` 续修 / 每日 automation）
 5. P1 阶段**只读**：扫描不产生任何写操作（报告文件除外）
 
 ## License

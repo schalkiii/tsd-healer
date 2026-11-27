@@ -1,0 +1,240 @@
+//! tests/repair_e2e.rs —— 修复管线集成测试（git 正常态豁免 + 通道 A 修复 + 护栏）。
+//!
+//! 构造临时 git 仓库与三种态的文件（tracked & clean / tracked & dirty /
+//! untracked），驱动二进制跑 repair 与 repair-batch，断言豁免判定、git show
+//! 真值修复与护栏行为。密文样本为程序构造的 %TSD 头假件（非真加密）：受信
+//! 进程读它会被 DLP 拒（TSD 篡改防御，2026-11-27 实测），非受信读原样返回
+//! 假密文字节——正好覆盖「验头护栏」与「锁定」两条不动手路径。
+//!
+//! 暂存目录选址约束（均为本机实测约束）：
+//! - 不用 %TEMP%：DLP/safe-delete 守卫拦 git 对 %TEMP% 内文件的读（Permission denied）
+//! - 不用 target/：路径段 target 触发 BuildArtifact 分类，走不到 git 通道
+//! - 用 <repo-root>/.e2e-scratch/（已 gitignore，路径段不命中任何画像关键词）
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// TSD 密文魔数（与 src/scope.rs 保持一致）。
+const TSD_MAGIC: &[u8; 16] = b"%TSD-Header-###%";
+
+/// git show 真值基准内容（tracked & clean / dirty 用例的 HEAD 版本）。
+const TRUTH_V1: &[u8] = b"e2e plaintext truth v1";
+
+fn bin() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_tsd-healer"))
+}
+
+/// .e2e-scratch/ 下的暂存目录（Drop 时尽力清理；残留也被 gitignore 覆盖）。
+struct ScratchDir(PathBuf);
+
+impl ScratchDir {
+    fn new(tag: &str) -> ScratchDir {
+        let dir = std::env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(".e2e-scratch")
+            .join(format!(
+                "{tag}-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_nanos())
+                    .unwrap_or(0)
+            ));
+        fs::create_dir_all(&dir).expect("创建 .e2e-scratch 暂存目录");
+        ScratchDir(dir)
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for ScratchDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn git(repo: &Path, args: &[&str]) {
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(repo)
+        .args(args)
+        .output()
+        .expect("git 可执行");
+    assert!(
+        out.status.success(),
+        "git {args:?} 失败: {}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+/// 构造密文假件（%TSD 头 + 填充）。
+fn fake_cipher(fill: u8) -> Vec<u8> {
+    let mut v = vec![fill; 64];
+    v[..16].copy_from_slice(TSD_MAGIC);
+    v
+}
+
+/// 临时 git 仓库：tracked.bin 已提交 TRUTH_V1（tracked & clean），
+/// untracked.bin 为未跟踪的密文假件。
+/// 注意 tracked.bin 提交的是明文（git add 密文假件会被 DLP 拒——受信进程
+/// 读非受信进程写出的 %TSD 头文件 = 篡改防御，2026-11-27 实测）。
+fn make_repo(base: &Path) -> PathBuf {
+    let repo = base.join("repo");
+    fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init"]);
+    git(&repo, &["config", "user.email", "e2e@test.local"]);
+    git(&repo, &["config", "user.name", "e2e"]);
+    fs::write(repo.join("tracked.bin"), TRUTH_V1).unwrap();
+    git(&repo, &["add", "tracked.bin"]);
+    git(&repo, &["commit", "-m", "init"]);
+    fs::write(repo.join("untracked.bin"), fake_cipher(0xBB)).unwrap();
+    repo
+}
+
+/// 目录内 tsd-healer 备份文件计数（豁免/护栏生效时应为 0）。
+fn bak_count(dir: &Path) -> usize {
+    fs::read_dir(dir)
+        .map(|rd| {
+            rd.filter_map(|e| e.ok())
+                .filter(|e| {
+                    e.file_name()
+                        .to_string_lossy()
+                        .contains(".tsd-healer-bak-")
+                })
+                .count()
+        })
+        .unwrap_or(0)
+}
+
+#[test]
+fn repair_single_tracked_clean_exempt() {
+    let tmp = ScratchDir::new("exempt");
+    let repo = make_repo(tmp.path());
+    let target = repo.join("tracked.bin");
+    let before = fs::read(&target).unwrap();
+
+    let out = bin()
+        .arg("repair")
+        .arg(&target)
+        .arg("--no-delay-check")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+
+    // tracked & clean → git 正常态豁免：不改文件、不产生备份、不算失败
+    assert!(
+        stdout.contains("GitNormalState"),
+        "应判定 git 正常态豁免: {stdout}"
+    );
+    assert_eq!(out.status.code(), Some(0), "豁免不是失败，应退出 0");
+    assert_eq!(fs::read(&target).unwrap(), before, "豁免文件不应被改写");
+    assert_eq!(bak_count(&repo), 0, "豁免不应产生备份");
+}
+
+#[test]
+fn repair_single_tracked_dirty_restores_head_truth() {
+    let tmp = ScratchDir::new("dirty");
+    let repo = make_repo(tmp.path());
+    let target = repo.join("tracked.bin");
+
+    // 提交后改动（dirty）→ 豁免失效 → git show 取 HEAD 真值（TRUTH_V1 明文）
+    // → 验头通过 → 备份 + 落盘 + 复验 → Repaired
+    fs::write(&target, fake_cipher(0xCC)).unwrap();
+
+    let out = bin()
+        .arg("repair")
+        .arg(&target)
+        .arg("--no-delay-check")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+
+    assert!(stdout.contains("Repaired"), "通道 A 应修复成功: {stdout}");
+    assert_eq!(out.status.code(), Some(0));
+    assert_eq!(
+        fs::read(&target).unwrap(),
+        TRUTH_V1,
+        "修复后应为 HEAD 真值内容"
+    );
+    assert_eq!(bak_count(&repo), 1, "修复应产生 1 个备份");
+}
+
+#[test]
+fn repair_single_untracked_falls_to_relay_guard() {
+    let tmp = ScratchDir::new("untracked");
+    let repo = make_repo(tmp.path());
+    let target = repo.join("untracked.bin");
+    let before = fs::read(&target).unwrap();
+
+    // untracked → git 无真值 → 降级受信读中转 → python 读密文假件被 DLP 拒
+    // （或读到假密文字节被验头拦）→ 两种路径都不动手
+    let out = bin()
+        .arg("repair")
+        .arg(&target)
+        .arg("--no-delay-check")
+        .output()
+        .unwrap();
+
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(fs::read(&target).unwrap(), before, "不应改写文件");
+    assert_eq!(bak_count(&repo), 0, "不应产生备份");
+}
+
+#[test]
+fn repair_batch_git_exempt_and_head_guard() {
+    let tmp = ScratchDir::new("batch");
+    let repo = make_repo(tmp.path());
+    let tracked = repo.join("tracked.bin");
+    let untracked = repo.join("untracked.bin");
+    let before_tracked = fs::read(&tracked).unwrap();
+    let before_untracked = fs::read(&untracked).unwrap();
+
+    // 构造扫描报告：两个密文实锤，classify 通道均为 git_show（仓库内文件）
+    let fwd = |p: &Path| p.to_string_lossy().replace('\\', "/");
+    let report = serde_json::json!({
+        "findings": [
+            { "path": fwd(&tracked), "verdict": "confirmed-cipher",
+              "classify": { "channel": "git_show" } },
+            { "path": fwd(&untracked), "verdict": "confirmed-cipher",
+              "classify": { "channel": "git_show" } },
+        ]
+    });
+    let report_path = tmp.path().join("report.json");
+    fs::write(&report_path, serde_json::to_string(&report).unwrap()).unwrap();
+
+    let out = bin()
+        .arg("repair-batch")
+        .arg(&report_path)
+        .arg("--no-delay-check")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+
+    // tracked & clean 被批量豁免（不进批次、不产生 bak）
+    assert!(
+        stdout.contains("git 正常态豁免 1"),
+        "批量应豁免 tracked & clean 件: {stdout}"
+    );
+    // untracked 进入批次但不可修复：python 读被 DLP 拒 → 锁定，
+    // 或读到假密文字节 → 验头护栏 → 失败。两条路径都不动手。
+    assert!(
+        stdout.contains("修复 0"),
+        "untracked 假件不应被修复: {stdout}"
+    );
+    assert!(
+        stdout.contains("锁定 1") || stdout.contains("失败 1"),
+        "untracked 假件应为锁定或失败: {stdout}"
+    );
+    assert!(
+        out.status.code() == Some(0) || out.status.code() == Some(1),
+        "锁定=0 / 失败=1，均合法: {:?}",
+        out.status.code()
+    );
+    assert_eq!(fs::read(&tracked).unwrap(), before_tracked, "豁免件不应被改写");
+    assert_eq!(fs::read(&untracked).unwrap(), before_untracked, "失败件不应被改写");
+    assert_eq!(bak_count(&repo), 0, "全批不应产生备份");
+}

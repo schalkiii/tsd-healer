@@ -6,6 +6,8 @@ use std::path::Path;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
+// Plaintext variant 从不构造（findings 只含非明文判定，明文走 summary 计数），
+// 作为报告 schema 词汇表完整性保留
 #[allow(dead_code)]
 pub enum Verdict {
     /// 密文实锤（头部 %TSD-Header）

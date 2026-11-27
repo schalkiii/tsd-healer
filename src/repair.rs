@@ -32,7 +32,9 @@ pub struct BatchResult {
     pub repaired: usize,
     pub failed: usize,
     pub locked: usize,
-    pub git_exempt: usize,
+    /// 修复成功的文件路径（延迟复验只查这些——锁定/失败件头仍是密文，
+    /// 混入抽样会误报「疑似回加密」）
+    pub repaired_paths: Vec<String>,
     /// 失败明细（路径 → 原因），最多记录 50 条防刷屏
     pub failures: Vec<(String, String)>,
 }
@@ -187,6 +189,7 @@ sys.stdout.write(base64.b64encode(json.dumps(out).encode()).decode())
         let done = write_with_backup(path, truth, r);
         if done.outcome == RepairOutcome::Repaired {
             res.repaired += 1;
+            res.repaired_paths.push(key);
         } else {
             res.failed += 1;
             if res.failures.len() < 50 {
@@ -309,6 +312,41 @@ fn is_plaintext_head(buf: &[u8]) -> bool {
     !(buf.len() >= 16 && &buf[..16] == TSD_MAGIC.as_slice())
 }
 
+/// tracked & clean 判定（git 正常态豁免核心判据）。
+/// 判据：`git ls-files --error-unmatch` 成功（tracked）且
+/// `git status --porcelain -- <file>` 输出为空（clean）。
+/// 豁免只对 tracked 文件生效（untracked 的本来就走降级通道）。
+fn tracked_and_clean(root: &Path, rel: &str) -> bool {
+    let ls = Command::new("git")
+        .args(["-C", &root.to_string_lossy(), "ls-files", "--error-unmatch", rel])
+        .output();
+    let tracked = matches!(ls, Ok(o) if o.status.success());
+    if !tracked {
+        return false;
+    }
+    let st = Command::new("git")
+        .args(["-C", &root.to_string_lossy(), "status", "--porcelain", "--", rel])
+        .output();
+    matches!(st, Ok(o) if o.status.success() && o.stdout.is_empty())
+}
+
+/// git 正常态判定（供批量通道豁免）：文件在 git 仓库内且 tracked & clean。
+/// 磁盘密文是受信 git 写出的常态（git 自读透明），转写只会制造无意义的
+/// 备份累积，批量修复前应剔除。非 git 仓库 / untracked / 有改动 → false。
+pub fn is_git_normal_state(path: &Path) -> bool {
+    let parent = path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| path.to_path_buf());
+    let repo_root = Command::new("git")
+        .args(["-C", &parent.to_string_lossy(), "rev-parse", "--show-toplevel"])
+        .output();
+    let Ok(o) = repo_root else { return false };
+    if !o.status.success() {
+        return false;
+    }
+    let root = PathBuf::from(String::from_utf8_lossy(&o.stdout).trim().to_string());
+    let Ok(rel) = path.strip_prefix(&root) else { return false };
+    tracked_and_clean(&root, &rel.to_string_lossy().replace('\\', "/"))
+}
+
 /// 通道 A：git show 真值修复。
 /// 优先 HEAD（已提交），其次暂存区（git show :file，覆盖改动未提交场景）。
 fn repair_via_git(path: &Path, r: RepairResult) -> RepairResult {
@@ -343,37 +381,8 @@ fn repair_via_git(path: &Path, r: RepairResult) -> RepairResult {
 
     // ── git 正常态豁免（2026-11-26 用户决策）──
     // tracked 且不在 git status 改动集 → git 自读正常，磁盘密文是受信 git
-    // 写出的常态，无需修复。判据：`git ls-files --error-unmatch` 成功（tracked）
-    // 且 `git status --porcelain -- <file>` 输出为空（clean）。
-    // 豁免只对 tracked 文件生效（untracked 的本来就走降级通道）。
-    let exempt = {
-        let ls = Command::new("git")
-            .args([
-                "-C",
-                &root.to_string_lossy(),
-                "ls-files",
-                "--error-unmatch",
-                &rel,
-            ])
-            .output();
-        let tracked = matches!(ls, Ok(o) if o.status.success());
-        if tracked {
-            let st = Command::new("git")
-                .args([
-                    "-C",
-                    &root.to_string_lossy(),
-                    "status",
-                    "--porcelain",
-                    "--",
-                    &rel,
-                ])
-                .output();
-            matches!(st, Ok(o) if o.status.success() && o.stdout.is_empty())
-        } else {
-            false
-        }
-    };
-    if exempt {
+    // 写出的常态，无需修复（豁免只对 tracked 文件生效，untracked 走降级通道）。
+    if tracked_and_clean(&root, &rel) {
         return RepairResult {
             outcome: RepairOutcome::GitNormalState,
             detail: Some("tracked & clean - git reads fine, on-disk cipher is normal state".into()),

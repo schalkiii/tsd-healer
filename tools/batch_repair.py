@@ -2,6 +2,10 @@
 # -*- coding: utf-8 -*-
 """tsd-healer 批量修复驱动（TSD 安全版）。
 
+.. deprecated:: legacy
+   已被 `tsd-healer repair-batch` 子命令取代（50~100 倍吞吐：批量受信读 +
+   rust 批量写入），本脚本仅作单文件模式驱动保留（0.27 文件/s）。
+
 为什么需要这个驱动：
   清单文件本身可能被 TSD 加密（bash/cat 非受信读出乱码 → 修复命令拿到
   垃圾路径全部失败）。本脚本用 python 受信读清单（或直接从 JSON 报告

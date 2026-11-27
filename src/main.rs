@@ -159,7 +159,14 @@ fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool) -> i32 {
         }
     }
 
-    let failed = results.iter().filter(|r| r.outcome != repair::RepairOutcome::Repaired).count();
+    // git 正常态豁免不是失败（文件无需修复），不计入退出码失败数
+    let failed = results
+        .iter()
+        .filter(|r| !matches!(
+            r.outcome,
+            repair::RepairOutcome::Repaired | repair::RepairOutcome::GitNormalState
+        ))
+        .count();
     if failed == 0 { 0 } else { 1 }
 }
 
@@ -188,15 +195,16 @@ fn repair_batch_cmd(
     };
 
     // 提取目标：confirmed-cipher / confirmed-partial，过滤通道与仓库
-    let mut targets: Vec<PathBuf> = Vec::new();
+    // （保留 classify 通道信息——git 正常态豁免只对 git_show 类目标做判定）
+    let mut targets: Vec<(PathBuf, Option<String>)> = Vec::new();
     for f in findings {
         let verdict = f["verdict"].as_str().unwrap_or_default();
         if verdict != "confirmed-cipher" && verdict != "confirmed-partial" {
             continue;
         }
+        let classify_channel = f["classify"]["channel"].as_str().map(|s| s.to_string());
         if let Some(ch) = channel {
-            let actual = f["classify"]["channel"].as_str().unwrap_or_default();
-            if actual != ch {
+            if classify_channel.as_deref() != Some(ch) {
                 continue;
             }
         }
@@ -206,11 +214,30 @@ fn repair_batch_cmd(
                 continue;
             }
         }
-        targets.push(PathBuf::from(p.replace('/', std::path::MAIN_SEPARATOR_STR)));
+        targets.push((PathBuf::from(p.replace('/', std::path::MAIN_SEPARATOR_STR)), classify_channel));
     }
     let total = targets.len();
-    let batch: Vec<PathBuf> = targets.into_iter().skip(offset).take(limit).collect();
-    println!("[batch] 候选 {total}（offset {offset}），本批 {}", batch.len());
+    let taken: Vec<(PathBuf, Option<String>)> = targets.into_iter().skip(offset).take(limit).collect();
+
+    // git 正常态豁免（与单文件通道同一判据）：tracked & clean 的密文是受信
+    // git 写出的常态，批量转写只会制造无意义的备份累积（git 每次写文件落盘
+    // 密文 → 每日批次转写 → bak 无限累积），剔除出本批
+    let mut git_exempt = 0usize;
+    let batch: Vec<PathBuf> = taken
+        .into_iter()
+        .filter_map(|(p, ch)| {
+            if ch.as_deref() == Some("git_show") && repair::is_git_normal_state(&p) {
+                git_exempt += 1;
+                None
+            } else {
+                Some(p)
+            }
+        })
+        .collect();
+    println!(
+        "[batch] 候选 {total}（offset {offset}），本批 {}（git 正常态豁免 {git_exempt}）",
+        batch.len()
+    );
     if batch.is_empty() {
         return 0;
     }
@@ -229,6 +256,7 @@ fn repair_batch_cmd(
     let mut total_ok = 0usize;
     let mut total_fail = 0usize;
     let mut total_locked = 0usize;
+    let mut repaired_sample: Vec<String> = Vec::new();
     for chunk in batch.chunks(2000) {
         let t0 = std::time::Instant::now();
         let r = repair::repair_batch(chunk);
@@ -240,6 +268,7 @@ fn repair_batch_cmd(
         total_ok += r.repaired;
         total_locked += r.locked;
         total_fail += r.failed;
+        repaired_sample.extend(r.repaired_paths);
         for (p, reason) in r.failures.iter().take(10) {
             eprintln!("   ✗ {p}: {reason}");
         }
@@ -249,30 +278,27 @@ fn repair_batch_cmd(
     }
 
     println!("[batch] 总计: 修复 {total_ok} / 锁定 {total_locked} / 失败 {total_fail}");
-    let next = offset + total_ok + total_fail + total_locked;
+    // 续修游标 = 本批全部消费量（修复 + 锁定 + 失败 + git 豁免），豁免件已处理不再进下批
+    let next = offset + total_ok + total_fail + total_locked + git_exempt;
     if next < total {
         println!("[batch] 续修: --offset {next} --limit {limit}");
     }
 
-    // 延迟复验（抽验前 100 个修复件）
+    // 延迟复验（抽验前 100 个修复件）——只查修复成功的文件：锁定/失败件的
+    // 头仍是密文，按批次顺序抽样会把它们误报成「疑似回加密」
     if !no_delay_check && total_ok > 0 {
         println!("[batch] 20s 延迟复验（抽验修复件头部）…");
         std::thread::sleep(std::time::Duration::from_secs(20));
-        // 复用 batch 内文件的验头：直接对 chunk 内文件抽查
         let mut bad = 0;
         let sample_n = total_ok.min(100);
         let mut checked = 0;
-        'outer: for chunk in batch.chunks(2000) {
-            for p in chunk {
-                if checked >= sample_n {
-                    break 'outer;
-                }
-                if let Some((n, h)) = magic::read_head(p) {
-                    checked += 1;
-                    if n >= 16 && h[..16] == crate::scope::TSD_MAGIC[..] {
-                        bad += 1;
-                        eprintln!("   ⚠ 疑似回加密: {}", p.display());
-                    }
+        for p in repaired_sample.iter().take(sample_n) {
+            let path = PathBuf::from(p);
+            if let Some((n, h)) = magic::read_head(&path) {
+                checked += 1;
+                if n >= 16 && h[..16] == crate::scope::TSD_MAGIC[..] {
+                    bad += 1;
+                    eprintln!("   ⚠ 疑似回加密: {p}");
                 }
             }
         }
