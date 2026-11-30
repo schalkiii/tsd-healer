@@ -3,6 +3,7 @@
 //! 架构：L0 范围裁剪 → L1 魔数初筛 → L2 熵抽验 → L3 双通道确认。
 //! 详见 docs/architecture.md。
 
+mod bak_gc;
 mod classify;
 mod detect;
 mod dual;
@@ -102,6 +103,19 @@ enum Command {
         #[arg(long)]
         no_delay_check: bool,
     },
+    /// 备份件分诊清理：*.tsd-healer-bak-* 按原文件状态分诊
+    /// （已明文/orphan → 删；仍密文/读不出 → 保留），python 兜底 DLP 拦截
+    BakGc {
+        /// 清理根路径（可多个）
+        #[arg(required = true)]
+        paths: Vec<PathBuf>,
+        /// 只分诊报告，不删除
+        #[arg(long)]
+        dry_run: bool,
+        /// 结果 JSON 输出路径（可选）
+        #[arg(long)]
+        report: Option<PathBuf>,
+    },
 }
 
 fn main() {
@@ -125,6 +139,7 @@ fn main() {
         Command::RepairBatch { report, channel, repo, limit, offset, no_delay_check } => {
             repair_batch_cmd(&report, channel.as_deref(), repo.as_deref(), limit, offset, no_delay_check)
         }
+        Command::BakGc { paths, dry_run, report } => bak_gc_cmd(paths, dry_run, report),
     };
     std::process::exit(code);
 }
@@ -335,4 +350,39 @@ fn repair_batch_cmd(
     }
 
     if total_fail == 0 { 0 } else { 1 }
+}
+
+fn bak_gc_cmd(paths: Vec<PathBuf>, dry_run: bool, report: Option<PathBuf>) -> i32 {
+    let mode = if dry_run { "dry-run（只分诊不删除）" } else { "执行（删除无用备份）" };
+    println!("[bak-gc] {mode}，根: {}", paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(" "));
+    let res = bak_gc::run(&paths, dry_run);
+    println!(
+        "[bak-gc] 总 {total}：删-已明文 {safe} / 删-orphan {orphan} / 保留-仍密文 {kc} / 保留-读不出 {kl} / 失败 {fail}",
+        total = res.total,
+        safe = res.deleted_safe,
+        orphan = res.deleted_orphan,
+        kc = res.kept_cipher,
+        kl = res.kept_locked,
+        fail = res.failed,
+    );
+    for (p, reason) in res.kept.iter().take(10) {
+        println!("   保留: {p} ({reason})");
+    }
+    if res.kept.len() > 10 {
+        println!("   … 其余 {} 条略", res.kept.len() - 10);
+    }
+    for (p, reason) in res.failures.iter().take(10) {
+        eprintln!("   ✗ {p}: {reason}");
+    }
+    if let Some(rp) = report {
+        match serde_json::to_string_pretty(&res) {
+            Ok(j) => {
+                if let Err(e) = std::fs::write(&rp, j) {
+                    eprintln!("[bak-gc] 报告写出失败: {e}");
+                }
+            }
+            Err(e) => eprintln!("[bak-gc] 报告序列化失败: {e}"),
+        }
+    }
+    if res.failed == 0 { 0 } else { 1 }
 }

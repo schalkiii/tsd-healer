@@ -5,7 +5,8 @@
 ```
 ┌────────────────────────────────────────────────────────────┐
 │                        CLI (clap)                           │
-│  scan / detect / probe / repair / watch / repair-batch     │
+│  scan / detect / probe / repair / watch / repair-batch      │
+│  bak-gc（备份件分诊清理，v1.2.0）                           │
 ├────────────────────────────────────────────────────────────┤
 │  L0 范围裁剪      ScopeFilter                              │
 │  （零 IO）        黑白名单 + 应用画像 + .IPGSD 红线过滤      │
@@ -125,7 +126,7 @@ python 脚本内嵌在 Rust 二进制（`include_str!`），运行时落到临�
 |---|---|---|
 | 1 | `.IPGSD` 路径硬过滤，永不读 | ScopeFilter + 单测 |
 | 2 | P1 全程只读（唯一写操作=报告文件） | scan 命令代码路径 |
-| 3 | 修复前原文件只改名备份 | repair 通道公共前置 |
+| 3 | 修复前原文件只改名备份；通道差异化 bak 策略（v1.2.0）：relay/batch 成功即删（真值=全字节受信读转写，密文 bak 无可兑现价值），git 通道保留（真值可能比磁盘旧） | repair 通道公共前置 + BackupPolicy |
 | 4 | 产物落盘前验头 | 通道 D 管线硬编码 |
 | 5 | 锁定文件跳过不强解锁 | 修复前置检查 |
 | 6 | DLP 拒绝 → 记录跳过 | 重试由外层批次重跑承担（`--offset` 续修 / 每日 automation） |
@@ -141,9 +142,10 @@ src/
 ├── entropy.rs     L2 熵抽验：3×4KB 采样 + Shannon 熵 + 结构特征
 ├── dual.rs        L3 双通道确认：python 契约 + 哈希比对 + 三步探测
 ├── classify.rs    分类器：修复通道预判（A-F）
-├── repair.rs      修复器：git show / 受信读转写 / 批量转写（P2/P3）
+├── repair.rs      修复器：git show / 受信读转写 / 批量转写（P2/P3）+ BackupPolicy
 ├── verify.rs      修复后格式级回归验证（P3）
 ├── watch.rs       mtime 增量监控 + checkpoint 状态（P3）
+├── bak_gc.rs      备份件分诊清理：已明文/orphan 删，仍密文/读不出保留；python 兜底 DLP 拦截（v1.2.0）
 ├── report.rs      JSON 报告 + 控制台摘要
 ├── walk.rs        目录遍历（jwalk 并行 + process_read_dir 真剪枝）
 └── dual_hash.py   内嵌 python 哈希脚本（include_str! 落临时目录执行）

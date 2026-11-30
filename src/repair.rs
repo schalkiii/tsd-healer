@@ -1,12 +1,15 @@
 //! repair.rs —— P2 修复器：通道 A（git show）+ 通道 D（受信读中转）。
 //!
 //! 安全护栏（代码级强制）：
-//! 1. 修复前原文件改名备份（.tsd-healer-bak-<ts>），永不删除
-//! 2. 写入前在内存验头，%TSD 直接拦截（真值来源本身密文 → 报错不动手）
-//! 3. 写入后立即双通道复验（rust 非受信读 + 受信读比对）
-//! 4. 延迟复验（默认 20s 抽查）防 TSD 异步回加密
-//! 5. 目标文件被锁定 → 跳过报告，不强解锁
-//! 6. P2 只在 --repair 时写文件，默认 scan 仍然只读
+//! 1. 写入前先改名原文件为备份（.tsd-healer-bak-<ts>），写入失败回滚
+//! 2. 通道差异化备份策略（v1.2.0）：relay/batch 通道真值=原文件全字节受信读
+//!    转写，修复成功即明文已重建，密文态 bak 无可兑现价值 → 成功即删；
+//!    git 通道真值来自 HEAD/暂存区（可能比磁盘版本旧）→ 保留 bak
+//! 3. 写入前在内存验头，%TSD 直接拦截（真值来源本身密文 → 报错不动手）
+//! 4. 写入后立即双通道复验（rust 非受信读 + 受信读比对）
+//! 5. 延迟复验（默认 20s 抽查）防 TSD 异步回加密
+//! 6. 目标文件被锁定 → 跳过报告，不强解锁
+//! 7. P2 只在 --repair 时写文件，默认 scan 仍然只读
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -186,7 +189,7 @@ sys.stdout.write(base64.b64encode(json.dumps(out).encode()).decode())
             backup: None,
             detail: None,
         };
-        let done = write_with_backup(path, truth, r);
+        let done = write_with_backup(path, truth, r, BackupPolicy::DeleteOnSuccess);
         if done.outcome == RepairOutcome::Repaired {
             res.repaired += 1;
             res.repaired_paths.push(key);
@@ -433,7 +436,7 @@ fn repair_via_git(path: &Path, r: RepairResult) -> RepairResult {
         };
     }
 
-    write_with_backup(path, truth, r)
+    write_with_backup(path, truth, r, BackupPolicy::Keep)
 }
 
 /// 通道 D：python 受信读 → Rust 稳定明文落盘。
@@ -488,11 +491,24 @@ fn repair_via_relay(path: &Path, r: RepairResult) -> RepairResult {
         };
     }
 
-    write_with_backup(path, truth, r)
+    write_with_backup(path, truth, r, BackupPolicy::DeleteOnSuccess)
+}
+
+/// 备份策略（v1.2.0 通道差异化，2026-11-30 用户决策）。
+/// DeleteOnSuccess：relay/batch 真值=全字节受信读转写，修复成功即明文已
+/// 完整重建，密文态 bak 无法再解密出信息，成功后立即删（防 4000+ 堆积）。
+/// Keep：git 通道真值来自 HEAD/暂存区，可能比磁盘版本旧（未提交改动场景），
+/// 修复失败/回滚时 bak 是唯一恢复手段 → 保留。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BackupPolicy {
+    /// 修复成功后删除备份（relay/batch 通道）
+    DeleteOnSuccess,
+    /// 备份保留（git 通道 + 所有失败路径）
+    Keep,
 }
 
 /// 备份 + 写入 + 复验 的公共管线。
-fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> RepairResult {
+fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult, policy: BackupPolicy) -> RepairResult {
     // 备份（改名，不删除）
     let bak = backup_path(path);
     if let Err(e) = std::fs::rename(path, &bak) {
@@ -531,6 +547,7 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
                             "{} bytes restored, head verified (source-inherent format quirk, backup matches)",
                             truth.len()
                         ));
+                        maybe_delete_backup(&mut r, policy);
                         r
                     } else {
                         RepairResult {
@@ -546,6 +563,7 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
                         Some(d) => format!("{} bytes restored, head verified, {d}", truth.len()),
                         None => format!("{} bytes restored, head verified", truth.len()),
                     });
+                    maybe_delete_backup(&mut r, policy);
                     r
                 }
             }
@@ -558,6 +576,30 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult) -> Repair
                     other.map(|(n, h)| crate::dual::hex(&h[..n.min(8)]))
                 )),
                 ..r
+            }
+        }
+    }
+}
+
+/// 按策略在修复成功后删备份。DLP 拦 rust unlink 时不影响修复结果
+/// （明文本体已落盘），只记入 detail；残余 bak 由 bak-gc 常规轮次兜底。
+fn maybe_delete_backup(r: &mut RepairResult, policy: BackupPolicy) {
+    if policy != BackupPolicy::DeleteOnSuccess {
+        return;
+    }
+    if let Some(b) = r.backup.take() {
+        match std::fs::remove_file(&b) {
+            Ok(()) => {
+                r.detail = Some(format!(
+                    "{}, backup auto-removed",
+                    r.detail.take().unwrap_or_default()
+                ));
+            }
+            Err(_) => {
+                r.detail = Some(format!(
+                    "{}, backup removal deferred (DLP?) - bak-gc will collect",
+                    r.detail.take().unwrap_or_default()
+                ));
             }
         }
     }
@@ -579,6 +621,11 @@ fn backup_same_failure(backup: Option<&str>) -> bool {
 }
 
 /// base64 解码（无第三方依赖，标准字母表 + padding）。
+/// 公开给 bak_gc.rs 复用（python 兜底通道的结果解析）。
+pub fn b64_decode_public(s: &str) -> Option<Vec<u8>> {
+    b64_decode(s)
+}
+
 fn b64_decode(s: &str) -> Option<Vec<u8>> {
     let mut vals = Vec::with_capacity(s.len());
     for c in s.bytes() {
