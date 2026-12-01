@@ -138,6 +138,10 @@
 
 - python sqlite3 造合法库与截断库，断言 Passed/Failed。涉及 src/verify.rs
   tests 模块。价值中等、依赖 python 环境，可下轮。
+- **✅ 已于同日补齐**（v1.2.2 后追加，`sqlite_integrity_check_pass_and_fail`）：
+  合法库经 python 内存 `serialize()` 构造、Rust 落盘（避开 python 写 %TEMP%
+  的 DLP 拦截面），截断库走 integrity_check 非 ok 断言 Failed；python 不可用
+  （<3.11 无 serialize）时用例优雅跳过。至此 R1-R5 全部闭环。
 
 ## 五、优先级与并行性
 

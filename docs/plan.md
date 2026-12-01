@@ -335,4 +335,8 @@ v1.0.0 审计整改存在完成度缺口，本轮补完：
   （R1 等价性由其背书）、clippy 零警告、真实样本回归通过；版本
   1.2.1 → 1.2.2（质量加固，patch bump）；cargo install 更新本机
   二进制，次日 automation 即用新计数口径
-- 可选不排期：R5 verify SQLite 分支单测（python 造库/损坏库），下轮再评估
+- [x] **R5 追加**（tag 后补齐，原列可选不排期）：verify SQLite
+      integrity_check 分支单测——python 内存 serialize() 造库 + Rust
+      落盘（避开 python 写 %TEMP% 被 DLP 拦），合法库过/截断库败，
+      python 不可用时优雅跳过；38 = 27 单测 + 11 E2E 全绿。至此
+      R1-R5 全闭环

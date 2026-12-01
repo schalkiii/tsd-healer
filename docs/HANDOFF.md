@@ -22,7 +22,7 @@
 | 远端 | `https://github.com/schalkiii/tsd-healer.git`（私有，master 分支） |
 | 当前 HEAD | `5a6e896`（v1.2.2 第三轮审计整改） |
 | 语言/构建 | Rust，`cargo build --release` |
-| 测试门禁 | `cargo test`（26 单测 + 11 E2E：scan_e2e 5 + repair_e2e 5 + bak_gc_e2e 1）+ `cargo clippy -- -D warnings` 零警告 |
+| 测试门禁 | `cargo test`（27 单测 + 11 E2E：scan_e2e 5 + repair_e2e 5 + bak_gc_e2e 1）+ `cargo clippy -- -D warnings` 零警告 |
 
 ### 目录结构
 
@@ -120,8 +120,8 @@ tsd-healer watch
   `.mcp-cipher-bak-20261125-193738` 快照本体（16,317 个非 bak 文件）保留，
   待后续单独决策。明细见 .workbuddy/memory/2026-11-27.md。
 - **audit 报告**：2026-11-25 轮（R1-R7）、2026-11-27 轮（R1-R5）、
-  2026-12-01 轮（R1-R4）均已闭环，无遗留待办；R5（verify SQLite 分支
-  单测）可选不排期，见 docs/AUDIT-REPORT-2026-12-01.md 尾部。
+  2026-12-01 轮（R1-R5，含原「可选不排期」的 SQLite 分支单测当日补齐）
+  均已闭环，无遗留待办。见 docs/AUDIT-REPORT-2026-12-01.md。
 - **automation 汇报落点**（2026-11-27 用户确认后已改）：每日任务汇报写入本仓库
   `.workbuddy/memory/当日日期.md`（prompt 存 workbuddy.db automations 表，
   改前备份 automation-backups/tsd-healer-prompt-change-20261127.json）。

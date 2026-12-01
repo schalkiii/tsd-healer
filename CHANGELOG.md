@@ -33,6 +33,10 @@ CLI dry-run/执行两段）；既有 35 用例断言零改动（R1 等价性由�
 门禁：clippy 零警告 + 真实样本回归（probe python 受信 / detect
 CONFIRMED-CIPHER）。
 
+tag 后追加（同日）：R5 verify SQLite integrity_check 分支单测（+1，
+python 内存造库 + Rust 落盘设计避开 DLP 拦截面；python 不可用优雅跳过），
+38 = 27 单测 + 11 E2E 全绿，审计 R1-R5 全闭环。
+
 ## v1.2.1 (2026-12-01)
 
 ### 修复：format-verify 三处误报/失效（每日「真实失败 2」复盘）

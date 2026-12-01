@@ -206,4 +206,46 @@ mod tests {
         std::fs::write(&txt, b"plain text").unwrap();
         assert_eq!(backup_format_also_fails(&txt), Some(false));
     }
+
+    /// SQLite integrity_check 分支（第三轮审计 R5/E-3）：合法库过、
+    /// 截断库败。合法库由 python 内存 serialize() 构造、Rust 落盘——
+    /// 避免 python 直接写 %TEMP%（DLP 拦截/受信写落密文），python 只读。
+    #[test]
+    fn sqlite_integrity_check_pass_and_fail() {
+        let tmp = tempfile::tempdir().unwrap();
+
+        // python 内存建库 → base64 回传 → Rust 写盘（非受信写 = 明文）
+        let mk = r#"
+import base64,sqlite3,sys
+c=sqlite3.connect(':memory:')
+c.execute('CREATE TABLE t(x)')
+c.execute('INSERT INTO t VALUES (42)')
+c.commit()
+sys.stdout.write(base64.b64encode(c.serialize()).decode())
+"#;
+        let Some(b64) = crate::repair::run_python_stdin_public(mk, "\n", 30) else {
+            eprintln!("python 不可用（或 <3.11 无 serialize），本用例跳过");
+            return;
+        };
+        let Some(bytes) = crate::repair::b64_decode_public(&b64) else {
+            eprintln!("base64 解码失败，本用例跳过");
+            return;
+        };
+        let db = tmp.path().join("good.db");
+        std::fs::write(&db, &bytes).unwrap();
+        assert!(
+            matches!(verify(&db), (VerifyOutcome::Passed, _)),
+            "合法 SQLite 库应过 integrity_check: {:?}",
+            verify(&db)
+        );
+
+        // 截断库（保头去尾）→ integrity_check 非 ok → Failed
+        let bad = tmp.path().join("bad.db");
+        std::fs::write(&bad, &bytes[..bytes.len() / 2]).unwrap();
+        assert!(
+            matches!(verify(&bad), (VerifyOutcome::Failed, _)),
+            "截断 SQLite 库应判 Failed: {:?}",
+            verify(&bad)
+        );
+    }
 }
