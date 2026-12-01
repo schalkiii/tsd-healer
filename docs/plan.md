@@ -312,3 +312,27 @@ v1.0.0 审计整改存在完成度缺口，本轮补完：
       （余 Electron LOCK/Cookies 运行时锁件，已知常态），symlinks_skipped 29
 - 门禁：35 = 25 单测（+2）+ 10 E2E（+1）全绿、clippy 零警告、真实样本
   回归通过；版本 1.2.0 → 1.2.1（均为缺陷修复，patch bump）
+
+### v1.2.2 审计整改轮（2026-12-01，第三轮七维审计驱动）
+
+- [x] **审计输入**：docs/AUDIT-REPORT-2026-12-01.md（commit def51ba 基线，
+  前置文档梳理轮同步 README/architecture 至 v1.2.1 实况）——3 中 8 低，
+  无功能错误级发现
+- [x] **R1 verify 片段去重**：verify_json 与 backup_format_also_fails
+      各自内嵌的 JSON 检查 python 逻辑（v1.2.1 引入双份逐字重复）提取为
+      共用 json_check_py()，ok/fail 标签参数化，输出协议不变
+- [x] **R2 watch 测试补齐**：scan_round 常驻入口此前零功能测试，+1 单测
+      覆盖 mtime 过滤两边界（未来 checkpoint 全跳 / 过去 checkpoint 只
+      密文命中）+ 只读轮无 bak 副作用
+- [x] **R3 bak-gc CLI E2E**：tests/bak_gc_e2e.rs +1，覆盖退出码 0 /
+      --report 计数落盘 / --dry-run 不删除 / 仍密文 bak 保留 / 原文件不动
+- [x] **R4 杂项**：bak_gc python 兜底删除计数按 triage 时点归类
+      safe/orphan（此前一律记 orphan，日报口径失真）；watch.rs「Ctrl-C
+      优雅退出」错误注释、classify.rs 已弃用机制注释（tarball/RECORD
+      重装、pwsh 落盘）、README plaintext 判定（--no-dual 仅验头）三处
+      对齐实况；probe 分支抽 probe_cmd 统一 _cmd 风格
+- 门禁：37 = 26 单测（+1）+ 11 E2E（+1）全绿——既有 35 断言零改动
+  （R1 等价性由其背书）、clippy 零警告、真实样本回归通过；版本
+  1.2.1 → 1.2.2（质量加固，patch bump）；cargo install 更新本机
+  二进制，次日 automation 即用新计数口径
+- 可选不排期：R5 verify SQLite 分支单测（python 造库/损坏库），下轮再评估

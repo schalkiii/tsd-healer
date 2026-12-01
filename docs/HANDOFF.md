@@ -1,6 +1,6 @@
 # tsd-healer 项目交接文档（HANDOFF）
 
-> 生成时间：2026-11-27 12:36 | 最近更新：2026-12-01 16:00（v1.2.1 复盘轮后同步，含 v1.2.0 补记）| 版本：v1.2.1（commit 8171829）
+> 生成时间：2026-11-27 12:36 | 最近更新：2026-12-01 18:00（v1.2.2 审计整改轮后同步）| 版本：v1.2.2（commit 5a6e896）
 > 用途：供后续任意 agent / 会话无损接手 tsd-healer 项目。本文只做索引与关键机制提炼，
 > 详细内容一律引用既有工件路径，不重复正文。
 
@@ -12,7 +12,7 @@
 
 - **问题背景**：本机装有深信服 TSD 透明加密。受信进程（git/node 等）写出的文件以密文落盘；密文被非受信进程读改写后会损坏；部分场景（modify_backup 等）会持续产生密文，需要持续治理。
 - **工具能力**：三级漏斗检测（L1 魔数 → L2 熵抽验 → L3 双通道哈希）+ 四通道修复（npm 转写 / git show / trusted relay / build 脚本）+ 验证回归 + mtime 监控 + 定时兜底。
-- **当前状态**：v1.2.1，全盘密文治理至常态水位（可修密文每日清零，会话期密文不可追平由每日 automation 兜底 + bak-gc 防堆积），24 commits，远端已同步。
+- **当前状态**：v1.2.2，全盘密文治理至常态水位（可修密文每日清零，会话期密文不可追平由每日 automation 兜底 + bak-gc 防堆积），28 commits，远端已同步。
 
 ## 2. 仓库信息
 
@@ -20,9 +20,9 @@
 |---|---|
 | 本地路径 | `D:\workspace\tsd-healer` |
 | 远端 | `https://github.com/schalkiii/tsd-healer.git`（私有，master 分支） |
-| 当前 HEAD | `8171829`（v1.2.1 失败/未知项复盘轮） |
+| 当前 HEAD | `5a6e896`（v1.2.2 第三轮审计整改） |
 | 语言/构建 | Rust，`cargo build --release` |
-| 测试门禁 | `cargo test`（25 单测 + 10 E2E：scan_e2e 5 + repair_e2e 5）+ `cargo clippy -- -D warnings` 零警告 |
+| 测试门禁 | `cargo test`（26 单测 + 11 E2E：scan_e2e 5 + repair_e2e 5 + bak_gc_e2e 1）+ `cargo clippy -- -D warnings` 零警告 |
 
 ### 目录结构
 
@@ -43,9 +43,9 @@ src/
   verify.rs     修复后回归验证（sqlite/json/pyc magic）
   watch.rs      mtime 监控（状态文件固定二进制目录）
   main.rs       CLI 入口
-tests/          E2E 集成测试（scan_e2e 5 + repair_e2e 5）
+tests/          E2E 集成测试（scan_e2e 5 + repair_e2e 5 + bak_gc_e2e 1）
 tools/          辅助脚本
-docs/           architecture.md / plan.md / CHANGELOG.md / 两份审计报告 / 本文件
+docs/           architecture.md / plan.md / CHANGELOG.md / 三份审计报告 / 本文件
 ```
 
 ## 3. 核心使用命令
@@ -95,6 +95,7 @@ tsd-healer watch
 | v1.1.1 | 413479b | 实测整改：repair-batch 幂等过滤（已明文跳过，同报告三跑 2987 跳过/34 进批）、报告 meta 起止时间+时区双修、E2E +1 |
 | v1.2.0 | 84bcccd | bak-gc 子命令（分诊清理）+ 通道差异化备份（relay/batch 成功即删 bak，git 保留）+ automation 增补（bak-gc + 周日健康检查）；11-30 另一会话落地，tag v1.2.0 |
 | v1.2.1 | 8171829 | 失败/未知项复盘：verify_json 支持 JSONL+BOM、backup_same_failure 复活（密文 bak 受信读比对）、共享冲突归 Locked、扫描器跳过符号链接（未知 38→16）；实测 edge-sync.log 修复闭环 |
+| v1.2.2 | 5a6e896 | 第三轮审计整改（docs/AUDIT-REPORT-2026-12-01.md）：verify JSON 片段去重、watch scan_round 单测补齐、bak-gc CLI E2E、兜底计数按 triage 归类、注释对齐实况；37 测试全绿 |
 
 ## 6. 运行时环境要点（本机特有）
 
@@ -118,8 +119,9 @@ tsd-healer watch
   automation prompt 备份 2。v1.1.0 豁免 + v1.1.1 幂等落地后不再新增无谓 bak。
   `.mcp-cipher-bak-20261125-193738` 快照本体（16,317 个非 bak 文件）保留，
   待后续单独决策。明细见 .workbuddy/memory/2026-11-27.md。
-- **audit 报告**：2026-11-25 轮（R1-R7）与 2026-11-27 轮（R1-R5）均已闭环，
-  无遗留待办；可选不排期项见 docs/AUDIT-REPORT-2026-11-27.md 尾部。
+- **audit 报告**：2026-11-25 轮（R1-R7）、2026-11-27 轮（R1-R5）、
+  2026-12-01 轮（R1-R4）均已闭环，无遗留待办；R5（verify SQLite 分支
+  单测）可选不排期，见 docs/AUDIT-REPORT-2026-12-01.md 尾部。
 - **automation 汇报落点**（2026-11-27 用户确认后已改）：每日任务汇报写入本仓库
   `.workbuddy/memory/当日日期.md`（prompt 存 workbuddy.db automations 表，
   改前备份 automation-backups/tsd-healer-prompt-change-20261127.json）。
