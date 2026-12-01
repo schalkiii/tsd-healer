@@ -116,7 +116,10 @@ python 脚本内嵌在 Rust 二进制（`include_str!`），运行时落到临�
 进程/锁检查 → python 受信读明文（stdin 传路径防注入 + 超时强杀）
 → 内存中验头（拦 %TSD → 拒绝动手）→ 原文件改名 .tsd-healer-bak-<ts>
 → Rust 直写（非受信直写 = 稳定明文，2026-11-25 探测结论，取代早期 pwsh 方案）
-→ 复验头 → 格式级回归（SQLite integrity_check / JSON 解析 / pyc magic）
+→ 复验头 → 格式级回归（SQLite integrity_check / JSON 单文档+JSONL / pyc magic）
+   └─ 回归失败时对密文 bak 经 python 受信读做同套检查：同样失败 = 源文件
+      固有格式怪癖（如 JSONC trailing comma），转写保真即通过（v1.2.1）
+→ rename/write 共享冲突（os error 32/33）归锁定不计失败（v1.2.1）
 → 20s 延迟复验（防异步回加密）→ 报告
 ```
 
@@ -128,7 +131,7 @@ python 脚本内嵌在 Rust 二进制（`include_str!`），运行时落到临�
 | 2 | P1 全程只读（唯一写操作=报告文件） | scan 命令代码路径 |
 | 3 | 修复前原文件只改名备份；通道差异化 bak 策略（v1.2.0）：relay/batch 成功即删（真值=全字节受信读转写，密文 bak 无可兑现价值），git 通道保留（真值可能比磁盘旧） | repair 通道公共前置 + BackupPolicy |
 | 4 | 产物落盘前验头 | 通道 D 管线硬编码 |
-| 5 | 锁定文件跳过不强解锁 | 修复前置检查 |
+| 5 | 锁定文件跳过不强解锁；rename/write 共享冲突（os error 32/33）归锁定不计失败（v1.2.1） | 修复前置检查 + write_with_backup 错误分类 |
 | 6 | DLP 拒绝 → 记录跳过 | 重试由外层批次重跑承担（`--offset` 续修 / 每日 automation） |
 | 7 | 全事件 JSON 留痕 | Reporter |
 
@@ -143,11 +146,11 @@ src/
 ├── dual.rs        L3 双通道确认：python 契约 + 哈希比对 + 三步探测
 ├── classify.rs    分类器：修复通道预判（A-F）
 ├── repair.rs      修复器：git show / 受信读转写 / 批量转写（P2/P3）+ BackupPolicy
-├── verify.rs      修复后格式级回归验证（P3）
+├── verify.rs      修复后格式级回归验证（P3）+ 密文 bak 受信读怪癖比对（v1.2.1）
 ├── watch.rs       mtime 增量监控 + checkpoint 状态（P3）
 ├── bak_gc.rs      备份件分诊清理：已明文/orphan 删，仍密文/读不出保留；python 兜底 DLP 拦截（v1.2.0）
 ├── report.rs      JSON 报告 + 控制台摘要
-├── walk.rs        目录遍历（jwalk 并行 + process_read_dir 真剪枝）
+├── walk.rs        目录遍历（jwalk 并行 + process_read_dir 真剪枝 + 符号链接跳过 v1.2.1）
 └── dual_hash.py   内嵌 python 哈希脚本（include_str! 落临时目录执行）
 ```
 
@@ -160,9 +163,10 @@ src/
 {
   "meta": { "started": "...", "finished": "...", "duration_secs": 12.3,
             "channel_probe": { "rust_trusted": false, "python_trusted": true } },
-  "summary": { "scanned": 80214, "skipped": 19786,
-               "confirmed_cipher": 3, "confirmed_partial": 1,
-               "suspect": 2, "plaintext": 80208, "unknown": 0 },
+  "summary": { "scanned": 380996, "skipped_scope": 23712, "symlinks_skipped": 29,
+               "forbidden_skipped": 2, "read_errors": 16,
+               "confirmed_cipher": 49, "confirmed_partial": 0,
+               "suspect": 0, "plaintext": 380931, "unknown": 16 },
   "findings": [
     { "path": "...", "verdict": "confirmed-cipher", "size": 142331392,
       "classify": { "channel": "D", "reason": "app-data/.zcode sqlite" },

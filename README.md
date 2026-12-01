@@ -55,6 +55,9 @@ tsd-healer repair <file1> <file2>
 # git 正常态豁免 + 已明文跳过（幂等）——重跑同一份报告不再无谓转写）
 tsd-healer repair-batch tsd_report.json --channel npm_tarball --limit 2000
 
+# 备份件分诊清理（原文件已明文/orphan → 删；仍密文/读不出 → 保留；--dry-run 只分诊）
+tsd-healer bak-gc D:\workspace --dry-run
+
 # 增量监控（mtime 轮询：新写入文件做 L1 检测，密文即告警/可选修复）
 # 状态文件 .tsd-healer-state.json 固定存放在二进制所在目录（跨 CWD 共享 checkpoint）
 tsd-healer watch D:\workspace --interval 300 --repair
@@ -68,6 +71,7 @@ tsd-healer watch D:\workspace --interval 300 --repair
 | detect | PLAINTEXT | SUSPECT（L3 不可用） | CONFIRMED-CIPHER/PARTIAL | 读取失败 | .IPGSD 红线 |
 | repair | 全部成功（含 git 正常态豁免） | 有失败 | — | — | — |
 | repair-batch | 无失败 | 有失败 | python 通道非受信（中止） | — | — |
+| bak-gc | 无失败 | 有失败（分诊/删除失败） | — | — | — |
 | probe | 探测完成 | — | — | — | — |
 | watch | Ctrl-C 终止（无优雅退出码） | — | — | — | — |
 
@@ -82,7 +86,7 @@ automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = �
 | `confirmed-partial` | 部分密文（实锤） | 头明文，但受信/非受信通道全文件哈希分歧 |
 | `suspect` | 疑似密文 | L2 熵抽验高熵无结构，待 L3 确认 |
 | `plaintext` | 明文 | 双通道哈希一致 + 头部魔数正常 |
-| `unknown` | 无法判定 | 探测样本缺失或全部通道同为受信态 |
+| `unknown` | 无法判定 | 头部读取失败（锁定/权限，如 Electron 会话锁件）或双通道同为受信态；符号链接单独计数跳过（`symlinks_skipped`，v1.2.1） |
 
 ## 修复能力（P2/P3）
 
@@ -98,9 +102,12 @@ automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = �
 | E | 构建产物 | 受信读转写 | ✅ P3 统一管线 |
 | F | 孤立密文文件 | 无 | 只报告 |
 
-所有修复动作强制：**原文件先备份（改名不删除）→ 产物落盘前验头（拦 `%TSD`）→
-双通道复验 → 格式级回归验证（SQLite integrity_check / JSON 解析）→
-20s 延迟复验防异步回加密 → JSON 全程留痕**。
+所有修复动作强制：**原文件先备份（改名）→ 产物落盘前验头（拦 `%TSD`）→
+双通道复验 → 格式级回归验证（SQLite integrity_check / JSON 单文档+JSONL 解析，
+回归失败时对密文 bak 受信读比对——同样失败=源文件固有格式怪癖，转写保真即通过）→
+20s 延迟复验防异步回加密 → JSON 全程留痕**。备份策略通道差异化（v1.2.0）：
+relay/batch 修复成功即自动删 bak（真值=全字节受信读转写，密文 bak 无可兑现价值）；
+git 通道保留 bak（真值可能比磁盘旧）；失败路径一律保留，残留由 `bak-gc` 兜底。
 
 ## 全盘修复战绩（2026-11-26）
 
@@ -114,6 +121,11 @@ automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = �
   处置=不修）+ 6 锁持有
 - 详见 [docs/plan.md](docs/plan.md) P3 批量修复执行记录
 
+**当前常态（v1.2.1）**：每日 03:30 automation 扫描 + repair-batch + bak-gc
+兜底，可修密文每日清零（余量 30~50 为会话活跃/占用常态）；11-27 存量备份
+158K 个 / 1.7 GB 已清理，v1.2.0 起成功修复即删 bak 不再堆积。运行记录见
+`.workbuddy/memory/` 每日日报。
+
 ## 项目文档
 
 - [docs/plan.md](docs/plan.md) —— 完整规划：能力边界、分期、风险
@@ -122,7 +134,8 @@ automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = �
 ## 安全红线（工具代码级强制）
 
 1. 绝不读取 `.IPGSD` 文件/目录（会破坏 TSD 解密元数据）
-2. 修复前原文件**只改名备份，永不删除**
+2. 修复前原文件**只改名备份**；备份按通道差异化处置（v1.2.0）：relay/batch
+   成功即删、git 通道与所有失败路径保留，残留备份由 `bak-gc` 分诊兜底
 3. 修复中的目标文件被进程锁定 → 警告并跳过，不强解锁
 4. DLP 拦截（Permission denied）→ 记录跳过不强来；瞬时锁由外层重跑批次兜底
    （`repair-batch --offset` 续修 / 每日 automation）
