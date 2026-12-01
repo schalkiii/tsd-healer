@@ -144,3 +144,40 @@ fn detect_ipgsd_forbidden() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("FORBIDDEN"), "输出应含 FORBIDDEN: {stdout}");
 }
+
+#[test]
+fn scan_skips_symlinks() {
+    let tmp = tempfile::tempdir().unwrap();
+    fs::write(tmp.path().join("real.txt"), b"plain content").unwrap();
+
+    // 两个符号链接：断链（axi2mem sim/csrc Verilator 形态）+ 相对有效链
+    // （home_rc 形态）。Windows 需开发者模式/符号链接权限，不可用时跳过
+    let broken = tmp.path().join("broken.so");
+    if std::os::windows::fs::symlink_file("no/such/target", &broken).is_err() {
+        eprintln!("symlink 创建不可用（权限受限），本用例跳过");
+        return;
+    }
+    std::os::windows::fs::symlink_file("real.txt", tmp.path().join("alias.txt")).unwrap();
+
+    let report = tmp.path().join("report.json");
+    let out = bin()
+        .args([
+            "scan",
+            tmp.path().to_str().unwrap(),
+            "--no-dual",
+            "--report",
+            report.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "无密文应退出 0");
+
+    let json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&report).unwrap()).unwrap();
+    let s = &json["summary"];
+    // 只扫真实文件；链接被跳过且计数（v1.2.1：断链读必失败，此前污染 unknown）
+    assert_eq!(s["scanned"].as_u64().unwrap(), 1, "只扫真实文件: {s}");
+    assert_eq!(s["symlinks_skipped"].as_u64().unwrap(), 2, "两个链接应跳过: {s}");
+    assert_eq!(s["unknown"].as_u64().unwrap(), 0, "断链不再进 unknown: {s}");
+    assert_eq!(s["read_errors"].as_u64().unwrap(), 0, "断链不再计读失败: {s}");
+}

@@ -38,6 +38,7 @@ pub struct Finding {
 pub struct Summary {
     pub scanned: u64,
     pub skipped_scope: u64,
+    pub symlinks_skipped: u64,
     pub forbidden_skipped: u64,
     pub read_errors: u64,
     pub confirmed_cipher: u64,
@@ -70,6 +71,7 @@ impl Report {
         println!("────────────────────────────────────────");
         println!("  扫描文件     : {}", s.scanned);
         println!("  范围裁剪跳过 : {}", s.skipped_scope);
+        println!("  符号链接跳过 : {}", s.symlinks_skipped);
         println!("  红线跳过     : {} (.IPGSD)", s.forbidden_skipped);
         println!("  读取失败     : {}", s.read_errors);
         println!("────────────────────────────────────────");

@@ -2,6 +2,45 @@
 
 本仓库版本记录（配合 git tag；详细背景见 docs/HANDOFF.md）。
 
+## v1.2.1 (2026-12-01)
+
+### 修复：format-verify 三处误报/失效（每日「真实失败 2」复盘）
+
+背景：03:30 自动任务连续四天报告「真实失败 2」，12-01 复盘定位两条根因，
+连带发现 11-28 批次 34 件误报背后的同类失效（`verify.rs` / `repair.rs`）：
+
+- **verify_json 支持 JSONL + BOM**：此前只认单文档 `json.load`，JSONL
+  日志（edge-sync.log）必报 "Extra data" → 每日 format-verify 误报
+  （11-29 起日报连续记录）。现 JSONL 逐行解析全过即通过；BOM 容忍与
+  rust 侧验头判定对齐
+- **backup_same_failure 安全网复活**：bak 是密文态，rust 非受信读头被
+  %TSD 魔数短路成 Skipped、python 永不执行 →「源文件固有格式怪癖」
+  兜底恒 false（11-28 批次 34 个 JSONC 件误报即此失效）。改经 python
+  受信读（透明解密）对 bak 做同一套 sqlite/JSON/JSONL 检查。
+  实测 edge-sync.log（非严格 JSONL，直接验证不过）经此路径正确判定
+  Repaired——修复 1+2 协同闭环
+- **rename/write 共享冲突归 Locked**（ERROR_SHARING_VIOLATION=32 /
+  ERROR_LOCK_VIOLATION=33）：db-wal 被占用件此前计入真实失败，虚增
+  每日失败率指标（该指标是周日健康检查的触发信号，失真需修）
+
+### 修复：扫描器跳过符号链接
+
+背景：每日报告「未知 38」中 22 个为符号链接——axi2mem sim/csrc 的
+Verilator 断链 .so（17）、home_rc 相对链（3）、binaries 版本标记链指向
+目录（2）——断链读必失败，纯 unknown 噪声。
+
+- walk 产出循环 `is_symlink()` 一律跳过并计数（有效链真值在目标文件，
+  目标自身会被扫到；链接本身无修复语义）
+- 报告 summary 新增 `symlinks_skipped` 字段
+- 实测：未知 38 → 16（剩余为 Electron 会话运行时锁件 LOCK/Cookies，
+  应用独占持有，属已知常态），symlinks_skipped 29
+
+### 测试
+
+35 = 25 单测（+2：JSON/JSONL/BOM/损坏四态、备份件怪癖受信读比对）
++ 10 E2E（+1：scan_skips_symlinks，断链不再进 unknown）；
+clippy -D warnings 零警告；真实样本回归通过。
+
 ## v1.2.0 (2026-11-30)
 
 ### 新增：`bak-gc` 子命令（备份件分诊清理）

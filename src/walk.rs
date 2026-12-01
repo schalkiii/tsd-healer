@@ -17,6 +17,7 @@ pub struct WalkStats {
     pub files_scanned: u64,
     pub dirs_skipped: u64,
     pub files_skipped: u64,
+    pub symlinks_skipped: u64,
     pub forbidden: u64,
 }
 
@@ -25,6 +26,7 @@ pub fn walk_filtered(roots: &[PathBuf]) -> (Vec<(PathBuf, u64)>, WalkStats) {
     let mut out = Vec::new();
     let dirs_skipped = Arc::new(AtomicU64::new(0));
     let files_skipped = Arc::new(AtomicU64::new(0));
+    let symlinks_skipped = Arc::new(AtomicU64::new(0));
     let forbidden = Arc::new(AtomicU64::new(0));
 
     // 根路径规范化：components() 收集可消除重复分隔符（如 shell 转义传入
@@ -69,6 +71,15 @@ pub fn walk_filtered(roots: &[PathBuf]) -> (Vec<(PathBuf, u64)>, WalkStats) {
 
         for entry in walker {
             let Ok(entry) = entry else { continue };
+            // 符号链接一律跳过（v1.2.1）：断链读必失败——每日报告 unknown
+            // 噪声 22/38 的根因（axi2mem sim/csrc 的 Verilator 断链 .so、
+            // home_rc 相对链、binaries 版本标记链指向目录，2026-12-01 复盘）；
+            // 有效链真值在目标文件（目标自身在扫描范围内会被扫到），链接
+            // 本身无修复语义
+            if entry.file_type.is_symlink() {
+                symlinks_skipped.fetch_add(1, Ordering::Relaxed);
+                continue;
+            }
             // 根 entry（depth 0）不经过回调，需单独补 L0 判定；
             // 目录一律不产出（旧版语义：只收文件）
             if entry.depth == 0 && !entry.file_type.is_dir() {
@@ -97,6 +108,7 @@ pub fn walk_filtered(roots: &[PathBuf]) -> (Vec<(PathBuf, u64)>, WalkStats) {
         files_scanned: out.len() as u64,
         dirs_skipped: dirs_skipped.load(Ordering::Relaxed),
         files_skipped: files_skipped.load(Ordering::Relaxed),
+        symlinks_skipped: symlinks_skipped.load(Ordering::Relaxed),
         forbidden: forbidden.load(Ordering::Relaxed),
     };
     (out, stats)

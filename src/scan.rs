@@ -311,6 +311,7 @@ pub fn run(
         summary: Summary {
             scanned: walk_stats.files_scanned,
             skipped_scope: walk_stats.files_skipped + walk_stats.dirs_skipped,
+            symlinks_skipped: walk_stats.symlinks_skipped,
             forbidden_skipped: walk_stats.forbidden,
             read_errors: read_failed.len() as u64,
             confirmed_cipher: n_cipher as u64,

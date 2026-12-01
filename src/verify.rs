@@ -63,13 +63,71 @@ fn verify_sqlite(path: &Path) -> (VerifyOutcome, Option<String>) {
     }
 }
 
-/// JSON 全文可解析。路径经 stdin 传递，带超时。
+/// JSON 全文可解析（单文档或 JSONL）。路径经 stdin 传递，带超时。
+/// v1.2.1：此前只认单文档 json.load，JSONL 日志（如 edge-sync.log）必报
+/// "Extra data" → 每日批次 format-verify 误报真实失败（2026-11-29~12-01
+/// 连续三天日报记录）；BOM 容忍与 rust 侧验头判定对齐。
 fn verify_json(path: &Path) -> (VerifyOutcome, Option<String>) {
-    let code = "import json,sys\np=sys.stdin.readline().rstrip(chr(10)+chr(13))\njson.load(open(p,'rb'))\nprint('ok')";
+    let code = r#"
+import json,sys
+p=sys.stdin.readline().rstrip(chr(10)+chr(13))
+data=open(p,'rb').read()
+if data[:3]==b'\xef\xbb\xbf': data=data[3:]
+try:
+    json.loads(data); print('ok')
+except Exception:
+    ls=[l for l in data.splitlines() if l.strip()]
+    if not ls: print('not json (no content)')
+    else:
+        try:
+            for l in ls: json.loads(l)
+            print('ok')
+        except Exception as e: print('jsonl parse failed: '+str(e)[:100])
+"#;
     match crate::repair::run_python_stdin_public(code, &format!("{}\n", path.display()), 30) {
-        Some(out) if out.trim() == "ok" => (VerifyOutcome::Passed, Some("json parse ok".into())),
+        Some(out) if out.trim() == "ok" => (VerifyOutcome::Passed, Some("json/jsonl parse ok".into())),
         Some(out) => (VerifyOutcome::Failed, Some(format!("json parse failed: {}", out.trim().chars().take(120).collect::<String>()))),
         None => (VerifyOutcome::Failed, Some("json verify subprocess failed".into())),
+    }
+}
+
+/// 密文态备份件的格式比对（backup_same_failure 后端）：bak 经 python
+/// 受信读透明解密后走同一套格式检查（sqlite/json 单文档/JSONL）。
+/// 返回 Some(true)=备份件同样格式失败（源文件固有怪癖，转写保真即通过）；
+/// Some(false)=备份件格式正常或无格式判据；None=子进程失败（保守按 false）。
+/// v1.2.1：此前直接 verify(&bak)，rust 非受信读头被 %TSD 魔数短路成
+/// Skipped、python 永不执行 → 兜底恒 false，11-28 批次 34 个 JSONC 件
+/// 被误报 format-verify 失败即此失效。
+pub fn backup_format_also_fails(path: &Path) -> Option<bool> {
+    let code = r#"
+import json,sqlite3,sys
+p=sys.stdin.readline().rstrip(chr(10)+chr(13))
+data=open(p,'rb').read()
+if data[:3]==b'\xef\xbb\xbf': data=data[3:]
+if data[:15]==b'SQLite format 3\x00':
+    c=sqlite3.connect(p)
+    r=c.execute('PRAGMA integrity_check').fetchone()[0]
+    c.close(); print('sqlite:'+str(r))
+elif data[:1] in (b'{',b'['):
+    try:
+        json.loads(data); print('json:ok')
+    except Exception:
+        ls=[l for l in data.splitlines() if l.strip()]
+        try:
+            for l in ls: json.loads(l)
+            print('json:ok')
+        except Exception as e: print('json:fail:'+str(e)[:80])
+else:
+    print('skip')
+"#;
+    let out = crate::repair::run_python_stdin_public(code, &format!("{}\n", path.display()), 60)?;
+    let o = out.trim();
+    if o == "json:ok" || o == "sqlite:ok" || o == "skip" {
+        Some(false)
+    } else if o.starts_with("json:fail") || o.starts_with("sqlite:") {
+        Some(true)
+    } else {
+        None
     }
 }
 
@@ -81,5 +139,57 @@ mod tests {
     fn nonexistent_file_fails() {
         // 读不到头部的文件应判 Failed（而非虚报通过）
         assert!(matches!(verify(Path::new("nonexist")), (VerifyOutcome::Failed, _)));
+    }
+
+    #[test]
+    fn json_single_jsonl_bom_pass_broken_fails() {
+        let tmp = tempfile::tempdir().unwrap();
+
+        let single = tmp.path().join("a.json");
+        std::fs::write(&single, b"{\"k\": 1}").unwrap();
+        assert!(matches!(verify(&single), (VerifyOutcome::Passed, _)));
+
+        // JSONL：edge-sync.log 形态（每日 format-verify 误报根因，v1.2.1 修复）
+        let jsonl = tmp.path().join("b.jsonl");
+        std::fs::write(&jsonl, b"{\"ts\":1}\n{\"ts\":2}\n{\"ts\":3}\n").unwrap();
+        assert!(
+            matches!(verify(&jsonl), (VerifyOutcome::Passed, _)),
+            "JSONL 应通过: {:?}",
+            verify(&jsonl)
+        );
+
+        // BOM JSON（与 rust 侧验头的 BOM 容忍对齐）
+        let bom = tmp.path().join("c.json");
+        std::fs::write(&bom, b"\xef\xbb\xbf{\"k\": 1}").unwrap();
+        assert!(matches!(verify(&bom), (VerifyOutcome::Passed, _)));
+
+        // 损坏 JSON → Failed
+        let bad = tmp.path().join("d.json");
+        std::fs::write(&bad, b"{\"k\": ").unwrap();
+        assert!(matches!(verify(&bad), (VerifyOutcome::Failed, _)));
+    }
+
+    #[test]
+    fn backup_format_check_detects_source_quirk() {
+        let tmp = tempfile::tempdir().unwrap();
+
+        // JSONC（trailing comma）：单文档与 JSONL 均不可解析 → 同源失败 → true
+        let quirk = tmp.path().join("eslintrc.json");
+        std::fs::write(&quirk, b"{\"rules\": {\n  \"semi\": 1,\n},\n}").unwrap();
+        assert_eq!(
+            backup_format_also_fails(&quirk),
+            Some(true),
+            "源文件固有格式怪癖应判定同源失败"
+        );
+
+        // 正常 JSON → false（备份件格式正常 = 真损坏）
+        let ok = tmp.path().join("ok.json");
+        std::fs::write(&ok, b"{\"k\": 1}").unwrap();
+        assert_eq!(backup_format_also_fails(&ok), Some(false));
+
+        // 无格式判据的文本 → false
+        let txt = tmp.path().join("x.txt");
+        std::fs::write(&txt, b"plain text").unwrap();
+        assert_eq!(backup_format_also_fails(&txt), Some(false));
     }
 }

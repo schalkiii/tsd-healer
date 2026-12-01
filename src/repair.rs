@@ -193,6 +193,13 @@ sys.stdout.write(base64.b64encode(json.dumps(out).encode()).decode())
         if done.outcome == RepairOutcome::Repaired {
             res.repaired += 1;
             res.repaired_paths.push(key);
+        } else if done.outcome == RepairOutcome::Locked {
+            // v1.2.1：rename/write 共享冲突（如 db-wal 被占用）归锁定，
+            // 不再虚增每日「真实失败」
+            res.locked += 1;
+            if res.failures.len() < 50 {
+                res.failures.push((key, done.detail.unwrap_or_else(|| "locked".into())));
+            }
         } else {
             res.failed += 1;
             if res.failures.len() < 50 {
@@ -513,7 +520,11 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult, policy: B
     let bak = backup_path(path);
     if let Err(e) = std::fs::rename(path, &bak) {
         return RepairResult {
-            outcome: RepairOutcome::Failed,
+            outcome: if is_sharing_violation(&e) {
+                RepairOutcome::Locked
+            } else {
+                RepairOutcome::Failed
+            },
             detail: Some(format!("backup rename failed: {e}")),
             ..r
         };
@@ -525,7 +536,11 @@ fn write_with_backup(path: &Path, truth: Vec<u8>, mut r: RepairResult, policy: B
         // 回滚备份
         let _ = std::fs::rename(&bak, path);
         return RepairResult {
-            outcome: RepairOutcome::Failed,
+            outcome: if is_sharing_violation(&e) {
+                RepairOutcome::Locked
+            } else {
+                RepairOutcome::Failed
+            },
             detail: Some(format!("write failed: {e}")),
             ..r
         };
@@ -605,19 +620,26 @@ fn maybe_delete_backup(r: &mut RepairResult, policy: BackupPolicy) {
     }
 }
 
-/// 兜底比对：备份件（修复前原件）做同样的格式验证，同样失败 → 源文件固有
-/// 格式问题（如 trailing comma），转写内容保真即通过。
+/// 兜底比对：备份件（修复前原件，密文态）做同样的格式验证，同样失败 →
+/// 源文件固有格式问题（如 trailing comma），转写内容保真即通过。
 /// 转写保真由验头 + 字节数还原（detail 中的 N bytes restored）保证。
+/// v1.2.1：bak 是密文态，rust 非受信读头被 %TSD 魔数短路成 Skipped、
+/// python 永不执行 → 此前恒 false（安全网失效，11-28 批次 34 个 JSONC
+/// 件误报 format-verify 失败）。改经 python 受信读做同一套检查。
 fn backup_same_failure(backup: Option<&str>) -> bool {
     let Some(b) = backup else { return false };
     let bp = PathBuf::from(b);
     if !bp.exists() {
         return false;
     }
-    matches!(
-        crate::verify::verify(&bp),
-        (crate::verify::VerifyOutcome::Failed, _)
-    )
+    crate::verify::backup_format_also_fails(&bp).unwrap_or(false)
+}
+
+/// Windows 共享冲突（ERROR_SHARING_VIOLATION=32 / ERROR_LOCK_VIOLATION=33）：
+/// 文件被其他进程占用（如 SQLite db-wal 被 edge-sync 持有）。此前计入
+/// 真实失败，每日日报「被占用」件虚增失败率（2026-12-01 复盘）——归锁定。
+fn is_sharing_violation(e: &std::io::Error) -> bool {
+    matches!(e.raw_os_error(), Some(32) | Some(33))
 }
 
 /// base64 解码（无第三方依赖，标准字母表 + padding）。

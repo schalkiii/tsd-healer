@@ -288,3 +288,27 @@ v1.0.0 审计整改存在完成度缺口，本轮补完：
   通过；版本 1.1.0 → 1.1.1（行为增强 + bug 修复，patch bump）
 - 附带产出：修复备份存量盘点 ~158K 个 / 1.7 GB（smartdns-rs 119,536 为
   P3 治理残留），清理待用户确认（明细见 .workbuddy/memory/2026-11-27.md）
+
+### v1.2.1 失败/未知项复盘轮（2026-12-01，四天运行记录驱动）
+
+> v1.2.0（bak-gc + 通道差异化备份，11-30 另一会话落地）详见 CHANGELOG
+> 与 .workbuddy/memory/2026-11-30.md，此处不重复。
+
+- [x] **复盘输入**：11-28~12-01 四天 03:30 日报 + 今日 daily_report.json
+      逐项排查——「真实失败 2」连续四天同构成（db-wal 占用 + edge-sync.log
+      format-verify 拒绝），「未知 38」逐日持平从未深查
+- [x] **verify_json 支持 JSONL + BOM**：edge-sync.log 为 JSONL 形态日志，
+      单文档 json.load 必报 Extra data → 每日误报。逐行解析全过即通过；
+      BOM 容忍对齐 rust 验头
+- [x] **backup_same_failure 复活**：bak 密文态被 rust 读头短路成 Skipped、
+      python 永不执行 → 怪癖兜底恒 false（11-28 批次 34 件 JSONC 误报根因）。
+      改 verify.rs::backup_format_also_fails——python 受信读（透明解密）
+      + sqlite/JSON/JSONL 同套检查。实测 edge-sync.log 走此路径正确 Repaired
+- [x] **共享冲突归 Locked**：rename/write 报 os error 32/33 → Locked
+      而非 Failed，批量通道同步映射（db-wal 被占用不再虚增失败率）
+- [x] **walk 跳过符号链接**：未知 38 中 22 个为 symlink（Verilator 断链
+      .so 17 / home_rc 相对链 3 / 版本标记链 2）——产出循环 is_symlink()
+      跳过+计数，summary 新增 symlinks_skipped。全盘实测：未知 38 → 16
+      （余 Electron LOCK/Cookies 运行时锁件，已知常态），symlinks_skipped 29
+- 门禁：35 = 25 单测（+2）+ 10 E2E（+1）全绿、clippy 零警告、真实样本
+  回归通过；版本 1.2.0 → 1.2.1（均为缺陷修复，patch bump）

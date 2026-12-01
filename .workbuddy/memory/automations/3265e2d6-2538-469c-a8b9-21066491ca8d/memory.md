@@ -43,3 +43,10 @@
 - 扫描 375,545 文件（41.8s）：密文 35 / 明文 375,472 / 未知 38，与 11-29 持平，全部为会话活跃常态文件（sessions modify_backup+tool-results 26、edge-sync 4、weixinpay 2、ai-ide-daily-checkin 2、device-transfer 1）。
 - repair-batch（一轮 + 重试确认）：修复 3 / 锁定 28 / 真实失败 2（edge-sync-mapping-v4.db-wal 被占用 + 11-29 edge-sync.log）/ 豁免 0 / 回加密 0；首轮 4 个失败中 2 个为 format-verify 误报，重试已明文跳过。延迟复验 3 件无回加密。
 - 摘要已追加至 2026-11-30.md。连续两日密文稳定在 35 左右的可修清零状态，属健康基线。
+
+## 2026-12-01 03:30
+
+- 扫描 379,770 文件（57.6s）：密文 52 / 明文 379,680 / 未知 38。密文分布：.workbuddy 36、TokenTracker 12、ai-ide-daily-checkin 2 等。
+- repair-batch（一轮 + 重试确认）：修复 6 / 锁定 28 / 真实失败 2（edge-sync-mapping-v4.db-wal 被占用 + 11-30 edge-sync.log format-verify 拒绝，复验密文头确认未修）/ git 豁免 14（tracked & clean 正常态）/ 回加密 0；重试轮 8 个已明文跳过（含 2 个 format-verify 误报，与 11-28 经验一致）。延迟复验抽验 6 件无回加密。
+- bak-gc：总 26 → 删-已明文 2 / 删-orphan 22 / 保留-仍密文 2（11-30 edge-sync.log 失败残留 bak）/ 失败 0。
+- 失败率 3.8% < 10%、回加密 0、bak-gc 失败 0，无异常信号，跳过 AI 协助检查（当日非周日）。摘要已追加至 2026-12-01.md。
