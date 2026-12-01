@@ -8,15 +8,17 @@ use crate::scope::{path_profile, PathProfile};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RepairChannel {
-    /// git 管理文件 → git show 真值
+    /// git 管理文件 → git show 真值（HEAD/暂存区可能比磁盘旧）
     GitShow,
-    /// npm 包 → registry tarball + lockfile sha512
+    /// npm 包 → 受信读转写（P3 统一管线；tarball/lockfile 重装法已弃用——
+    /// 成本高且覆盖本地 patch）
     NpmTarball,
-    /// pip 包 → dist-info RECORD 哈希
+    /// pip 包 → 受信读转写（P3 统一管线；RECORD 重装法已弃用，同上）
     PipRecord,
-    /// 应用数据库/配置 → 受信读 + pwsh 稳定落盘
+    /// 应用数据库/配置 → 受信读 + Rust 直写稳定落盘（早期 pwsh 方案
+    /// 2026-11-25 弃用）
     TrustedRelay,
-    /// 构建产物 → 管道转写 / CI 重建
+    /// 构建产物 → 受信读转写（P3 统一管线）
     BuildRewrite,
     /// 孤立密文 → 只报告（无真值来源）
     ReportOnly,

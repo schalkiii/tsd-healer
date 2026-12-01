@@ -125,15 +125,7 @@ fn main() {
             scan::run(&paths, &report, cipher_sample, no_dual, repair)
         }
         Command::Detect { file, cipher_sample } => detect::run(&file, cipher_sample),
-        Command::Probe { sample } => {
-            let p = dual::probe_channels(&sample);
-            println!(
-                "rust 受信: {}  |  python 受信: {}  |  error: {:?}",
-                p.rust_trusted, p.python_trusted, p.error
-            );
-            println!("L3 双通道可用: {}", p.l3_possible());
-            0
-        }
+        Command::Probe { sample } => probe_cmd(sample),
         Command::Repair { files, no_delay_check } => repair_cmd(files, no_delay_check),
         Command::Watch { paths, interval, repair } => watch::run(&paths, interval, repair),
         Command::RepairBatch { report, channel, repo, limit, offset, no_delay_check } => {
@@ -142,6 +134,16 @@ fn main() {
         Command::BakGc { paths, dry_run, report } => bak_gc_cmd(paths, dry_run, report),
     };
     std::process::exit(code);
+}
+
+fn probe_cmd(sample: PathBuf) -> i32 {
+    let p = dual::probe_channels(&sample);
+    println!(
+        "rust 受信: {}  |  python 受信: {}  |  error: {:?}",
+        p.rust_trusted, p.python_trusted, p.error
+    );
+    println!("L3 双通道可用: {}", p.l3_possible());
+    0
 }
 
 fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool) -> i32 {

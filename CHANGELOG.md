@@ -2,6 +2,37 @@
 
 本仓库版本记录（配合 git tag；详细背景见 docs/HANDOFF.md）。
 
+## v1.2.2 (2026-12-01)
+
+### 审计整改：第三轮七维审计 R1-R4（docs/AUDIT-REPORT-2026-12-01.md）
+
+无功能错误级发现（3 中 8 低），本轮为质量加固，修复全部中危 + 低危杂项：
+
+- **verify.rs JSON python 片段去重（R1/C-1）**：verify_json 与
+  backup_format_also_fails 各自内嵌的「BOM 剥离 + 单文档 + JSONL」逻辑
+  提取为共用 `json_check_py()`（ok/fail 标签由调用点传入，两条路径输出
+  协议不变）——格式规则变更从两处同步收敛为单点
+- **watch 功能测试补齐（R2/E-1）**：scan_round 此前零测试（常驻入口
+  回归无网）。新增 mtime 增量过滤两边界（未来 checkpoint 全跳过 / 过去
+  checkpoint 只密文命中）+ 只读轮无副作用断言
+- **bak-gc CLI 层 E2E（R3/E-2）**：tests/bak_gc_e2e.rs 覆盖退出码 0、
+  --report JSON 计数落盘、--dry-run 不删除、仍密文 bak 保留、原文件不动
+- **bak_gc python 兜底计数口径修正（R4/D-1）**：兜底删除成功件此前一律
+  记 deleted_orphan（「简化口径」自 v1.2.0），现按 triage 时点原文件
+  存在性归类 safe/orphan——日报统计不再失真
+- **注释与文档对齐（R4/A-1~A-3）**：watch.rs「Ctrl-C 优雅退出」错误
+  注释改为硬终止实况；classify.rs 通道注释从已弃用机制（tarball/RECORD
+  重装、pwsh 落盘）统一改为 P3 受信读转写实况；README plaintext 判定
+  补 --no-dual 仅验头部说明
+- **probe 分支抽 probe_cmd（R4/D-2）**：与其余子命令 _cmd 风格统一
+
+### 测试
+
+37 = 26 单测（+1：watch scan_round mtime 过滤）+ 11 E2E（+1：bak-gc
+CLI dry-run/执行两段）；既有 35 用例断言零改动（R1 等价性由其背书）。
+门禁：clippy 零警告 + 真实样本回归（probe python 受信 / detect
+CONFIRMED-CIPHER）。
+
 ## v1.2.1 (2026-12-01)
 
 ### 修复：format-verify 三处误报/失效（每日「真实失败 2」复盘）

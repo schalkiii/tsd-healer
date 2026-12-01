@@ -140,15 +140,17 @@ pub fn run(roots: &[PathBuf], dry_run: bool) -> BakGcResult {
     let baks = collect_baks(roots);
     res.total = baks.len();
 
-    let mut rust_failed: Vec<String> = Vec::new();
+    // rust 删除被 DLP 拦的件：(路径, 原文件是否存在)——兜底成功后按
+    // triage 口径归类（safe/orphan），不再一律记 orphan（第三轮审计 D-1）
+    let mut rust_failed: Vec<(String, bool)> = Vec::new();
     for bak in &baks {
         let disp = bak.to_string_lossy().to_string();
         match triage(bak) {
             None => {
+                let orig_exists = original_path(bak).exists();
                 if dry_run {
                     // dry-run 按 triage 结果预演计数
-                    let orig = original_path(bak);
-                    if orig.exists() {
+                    if orig_exists {
                         res.deleted_safe += 1;
                     } else {
                         res.deleted_orphan += 1;
@@ -157,13 +159,13 @@ pub fn run(roots: &[PathBuf], dry_run: bool) -> BakGcResult {
                 }
                 match std::fs::remove_file(bak) {
                     Ok(()) => {
-                        if original_path(bak).exists() {
+                        if orig_exists {
                             res.deleted_safe += 1;
                         } else {
                             res.deleted_orphan += 1;
                         }
                     }
-                    Err(_) => rust_failed.push(disp),
+                    Err(_) => rust_failed.push((disp, orig_exists)),
                 }
             }
             Some(reason) => {
@@ -180,13 +182,21 @@ pub fn run(roots: &[PathBuf], dry_run: bool) -> BakGcResult {
 
     // python 兜底通道（DLP 拦 rust unlink）：一次进程批量删
     if !rust_failed.is_empty() && !dry_run {
-        let recovered = python_remove_batch(&rust_failed);
-        // 简化计数：兜底成功的按 orphan 口径（被 DLP 拦的多为会话活跃区）
-        res.deleted_orphan += recovered;
-        res.failed += rust_failed.len() - recovered;
-        for p in rust_failed.iter().skip(recovered) {
-            if res.failures.len() < 50 {
-                res.failures.push((p.clone(), "remove failed (rust+python)".into()));
+        let paths: Vec<String> = rust_failed.iter().map(|(p, _)| p.clone()).collect();
+        let results = python_remove_batch(&paths);
+        for (i, ok) in results.iter().enumerate() {
+            let (disp, orig_exists) = &rust_failed[i];
+            if *ok {
+                if *orig_exists {
+                    res.deleted_safe += 1;
+                } else {
+                    res.deleted_orphan += 1;
+                }
+            } else {
+                res.failed += 1;
+                if res.failures.len() < 50 {
+                    res.failures.push((disp.clone(), "remove failed (rust+python)".into()));
+                }
             }
         }
     }
@@ -194,8 +204,9 @@ pub fn run(roots: &[PathBuf], dry_run: bool) -> BakGcResult {
     res
 }
 
-/// python 批量删除兜底：stdin 传路径清单，返回成功数。
-fn python_remove_batch(paths: &[String]) -> usize {
+/// python 批量删除兜底：stdin 传路径清单，返回逐路径成败（与入参等长）。
+/// 子进程失败或回包长度不符时全部记 false（保守）。
+fn python_remove_batch(paths: &[String]) -> Vec<bool> {
     let code = r#"
 import base64, json, sys, os
 paths = json.load(sys.stdin)
@@ -210,13 +221,16 @@ sys.stdout.write(base64.b64encode(json.dumps(out).encode()).decode())
 "#;
     let manifest = serde_json::to_string(paths).unwrap_or_default();
     let Some(b64) = crate::repair::run_python_stdin_public(code, &manifest, 300) else {
-        return 0;
+        return vec![false; paths.len()];
     };
     let decoded = crate::repair::b64_decode_public(&b64).unwrap_or_default();
     let Ok(v) = serde_json::from_slice::<Vec<i32>>(&decoded) else {
-        return 0;
+        return vec![false; paths.len()];
     };
-    v.iter().filter(|&&x| x == 1).count()
+    if v.len() != paths.len() {
+        return vec![false; paths.len()];
+    }
+    v.iter().map(|&x| x == 1).collect()
 }
 
 #[cfg(test)]

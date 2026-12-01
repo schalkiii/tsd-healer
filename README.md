@@ -85,7 +85,7 @@ automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = �
 | `confirmed-cipher` | 密文态（实锤） | 任一非受信通道读到 `%TSD-Header` 魔数 |
 | `confirmed-partial` | 部分密文（实锤） | 头明文，但受信/非受信通道全文件哈希分歧 |
 | `suspect` | 疑似密文 | L2 熵抽验高熵无结构，待 L3 确认 |
-| `plaintext` | 明文 | 双通道哈希一致 + 头部魔数正常 |
+| `plaintext` | 明文 | 头部魔数正常 + 双通道哈希一致（`--no-dual` 模式仅验头部，L3 降级） |
 | `unknown` | 无法判定 | 头部读取失败（锁定/权限，如 Electron 会话锁件）或双通道同为受信态；符号链接单独计数跳过（`symlinks_skipped`，v1.2.1） |
 
 ## 修复能力（P2/P3）

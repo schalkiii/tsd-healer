@@ -39,7 +39,9 @@ struct WatchState {
     rounds: u64,
 }
 
-/// watch 主循环。返回退出码（Ctrl-C 优雅退出 = 0）。
+/// watch 主循环。永不返回：loop 无退出分支，Ctrl-C 是进程硬终止而非
+/// 优雅退出（退出码语义见 README 退出码表）；checkpoint 每轮落盘，
+/// 重启后自动续接，硬终止不丢增量。
 pub fn run(paths: &[PathBuf], interval_secs: u64, do_repair: bool) -> i32 {
     let state_path = state_file_path();
     let mut state = load_state(&state_path);
@@ -141,5 +143,46 @@ mod tests {
         let back: WatchState = serde_json::from_slice(&json).unwrap();
         assert_eq!(back.checkpoint, 12345);
         assert_eq!(back.rounds, 7);
+    }
+
+    /// scan_round 的 mtime 增量过滤两边界 + 密文命中（第三轮审计 E-1：
+    /// 此前 watch 功能零测试）。do_repair=false，全程只读。
+    #[test]
+    fn scan_round_filters_by_mtime_and_alerts_cipher() {
+        let tmp = tempfile::tempdir().unwrap();
+        // 明文件：无论 checkpoint 取值都不告警（头不是 %TSD 魔数）
+        std::fs::write(tmp.path().join("plain.txt"), b"hello plain text").unwrap();
+        // 密文假件：16B 魔数头 + 载荷
+        let mut cipher = TSD_MAGIC.to_vec();
+        cipher.extend_from_slice(b"cipher payload");
+        std::fs::write(tmp.path().join("cipher.bin"), &cipher).unwrap();
+
+        let roots = [tmp.path().to_path_buf()];
+
+        // 边界一：checkpoint 在未来 → 所有文件 mtime <= checkpoint，全跳过
+        let future = now_secs() + 3600;
+        assert_eq!(
+            scan_round(&roots, future, false),
+            0,
+            "未来 checkpoint 不应命中任何文件"
+        );
+
+        // 边界二：checkpoint 在过去 → 只密文假件命中（明文件头不匹配）
+        let past = now_secs() - 3600;
+        assert_eq!(
+            scan_round(&roots, past, false),
+            1,
+            "过去 checkpoint 应只命中密文假件"
+        );
+
+        // do_repair=false：只读，密文件原样未动、无 bak 产生
+        assert_eq!(std::fs::read(tmp.path().join("cipher.bin")).unwrap(), cipher);
+        let leftovers: Vec<_> = std::fs::read_dir(tmp.path())
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n.contains("tsd-healer-bak"))
+            .collect();
+        assert!(leftovers.is_empty(), "只读轮不应产生 bak: {leftovers:?}");
     }
 }

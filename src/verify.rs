@@ -63,28 +63,43 @@ fn verify_sqlite(path: &Path) -> (VerifyOutcome, Option<String>) {
     }
 }
 
+/// JSON 检查 python 函数体（单文档 json.loads → 逐行 JSONL 兜底）。
+/// verify_json 与 backup_format_also_fails 共用同一份实现：格式规则
+/// 变更只需改这一处（第三轮审计 R1，消除 v1.2.1 引入的双份逐字重复）。
+/// ok/fail 标签由调用点传入，两条路径的输出协议保持不变。
+fn json_check_py() -> &'static str {
+    r#"
+def jc(ok, fail):
+    try:
+        json.loads(data); print(ok)
+    except Exception:
+        ls = [l for l in data.splitlines() if l.strip()]
+        if not ls: print('not json (no content)')
+        else:
+            try:
+                for l in ls: json.loads(l)
+                print(ok)
+            except Exception as e: print(fail + ':' + str(e)[:100])
+"#
+}
+
 /// JSON 全文可解析（单文档或 JSONL）。路径经 stdin 传递，带超时。
 /// v1.2.1：此前只认单文档 json.load，JSONL 日志（如 edge-sync.log）必报
 /// "Extra data" → 每日批次 format-verify 误报真实失败（2026-11-29~12-01
 /// 连续三天日报记录）；BOM 容忍与 rust 侧验头判定对齐。
 fn verify_json(path: &Path) -> (VerifyOutcome, Option<String>) {
-    let code = r#"
+    let code = [
+        r#"
 import json,sys
 p=sys.stdin.readline().rstrip(chr(10)+chr(13))
 data=open(p,'rb').read()
 if data[:3]==b'\xef\xbb\xbf': data=data[3:]
-try:
-    json.loads(data); print('ok')
-except Exception:
-    ls=[l for l in data.splitlines() if l.strip()]
-    if not ls: print('not json (no content)')
-    else:
-        try:
-            for l in ls: json.loads(l)
-            print('ok')
-        except Exception as e: print('jsonl parse failed: '+str(e)[:100])
-"#;
-    match crate::repair::run_python_stdin_public(code, &format!("{}\n", path.display()), 30) {
+"#,
+        json_check_py(),
+        "\njc('ok', 'jsonl parse failed')\n",
+    ]
+    .concat();
+    match crate::repair::run_python_stdin_public(&code, &format!("{}\n", path.display()), 30) {
         Some(out) if out.trim() == "ok" => (VerifyOutcome::Passed, Some("json/jsonl parse ok".into())),
         Some(out) => (VerifyOutcome::Failed, Some(format!("json parse failed: {}", out.trim().chars().take(120).collect::<String>()))),
         None => (VerifyOutcome::Failed, Some("json verify subprocess failed".into())),
@@ -99,28 +114,27 @@ except Exception:
 /// Skipped、python 永不执行 → 兜底恒 false，11-28 批次 34 个 JSONC 件
 /// 被误报 format-verify 失败即此失效。
 pub fn backup_format_also_fails(path: &Path) -> Option<bool> {
-    let code = r#"
+    let code = [
+        r#"
 import json,sqlite3,sys
 p=sys.stdin.readline().rstrip(chr(10)+chr(13))
 data=open(p,'rb').read()
 if data[:3]==b'\xef\xbb\xbf': data=data[3:]
+"#,
+        json_check_py(),
+        r#"
 if data[:15]==b'SQLite format 3\x00':
     c=sqlite3.connect(p)
     r=c.execute('PRAGMA integrity_check').fetchone()[0]
     c.close(); print('sqlite:'+str(r))
 elif data[:1] in (b'{',b'['):
-    try:
-        json.loads(data); print('json:ok')
-    except Exception:
-        ls=[l for l in data.splitlines() if l.strip()]
-        try:
-            for l in ls: json.loads(l)
-            print('json:ok')
-        except Exception as e: print('json:fail:'+str(e)[:80])
+    jc('json:ok', 'json:fail')
 else:
     print('skip')
-"#;
-    let out = crate::repair::run_python_stdin_public(code, &format!("{}\n", path.display()), 60)?;
+"#,
+    ]
+    .concat();
+    let out = crate::repair::run_python_stdin_public(&code, &format!("{}\n", path.display()), 60)?;
     let o = out.trim();
     if o == "json:ok" || o == "sqlite:ok" || o == "skip" {
         Some(false)
