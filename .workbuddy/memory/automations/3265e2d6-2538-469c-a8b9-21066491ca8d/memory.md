@@ -50,3 +50,40 @@
 - repair-batch（一轮 + 重试确认）：修复 6 / 锁定 28 / 真实失败 2（edge-sync-mapping-v4.db-wal 被占用 + 11-30 edge-sync.log format-verify 拒绝，复验密文头确认未修）/ git 豁免 14（tracked & clean 正常态）/ 回加密 0；重试轮 8 个已明文跳过（含 2 个 format-verify 误报，与 11-28 经验一致）。延迟复验抽验 6 件无回加密。
 - bak-gc：总 26 → 删-已明文 2 / 删-orphan 22 / 保留-仍密文 2（11-30 edge-sync.log 失败残留 bak）/ 失败 0。
 - 失败率 3.8% < 10%、回加密 0、bak-gc 失败 0，无异常信号，跳过 AI 协助检查（当日非周日）。摘要已追加至 2026-12-01.md。
+
+## 2026-12-02 03:30
+
+- 扫描 381,745 文件（68.1s）：密文 52 / 明文 381,676 / 未知 17。密文分布：.workbuddy 35（会话活跃常态）、TokenTracker 14、ai-ide-daily-checkin 2、dot_product_pipeline 1。
+- repair-batch：修复 8 / 锁定 30 / 失败 0 / git 豁免 14 / 回加密 0；延迟复验 8 件通过。
+- bak-gc：总 2 → 删-已明文 2 / 失败 0。
+- 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，非周日），跳过 AI 协助检查。摘要已追加至 2026-12-02.md。
+- 备注：TokenTracker 出现 14 个密文（dashboard/src/test 等，多为 git 外文件），已全部修复或豁免，后续关注是否复发。
+
+## 2026-12-03 03:30
+
+- 扫描 381,234 文件（53.8s）：密文 52 / 明文 381,165 / 未知 17，与 12-02 持平。分布：.workbuddy sessions 26、TokenTracker 14（连续两日复发）、weixinpay 日志 4、ai-ide-daily-checkin 2、其余各 1。
+- repair-batch：修复 8 / 锁定 30 / 失败 0 / git 豁免 14 / 回加密 0；延迟复验 8 件通过。锁定项均为会话活跃常态（DLP denied + db-wal/shm 占用）。
+- bak-gc：总 0（修复自动删 bak 生效，无残余）。
+- 无异常信号，跳过 AI 协助检查。摘要已追加至 2026-12-03.md。
+- 经验：JSON 报告 verdict 字段值为小写 `confirmed-cipher`（非扫描 stdout 显示的 CamelCase），分组脚本按此过滤；分组脚本留存于 D:\workspace\tsd-healer\tools\group_daily_report.py 可复用（2026-12-07 由仓库根目录移入 tools/）。
+
+## 2026-12-04 03:30
+
+- 扫描 381,441 文件（54.8s）：密文 237 / 明文 381,188 / 未知 16，较 12-03 的 52 上升，新增两个热点：.workbuddy/binaries node cli-connector-cache 81、orphan-pack-monitor 63（首次出现）。
+- repair-batch：修复 133 / 锁定 30（会话活跃常态）/ 失败 0 / git 豁免 74 / 回加密 0；延迟复验 100 件通过。
+- bak-gc：总 0，无残余。
+- 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，非周日），跳过 AI 协助检查。摘要已追加至 2026-12-04.md。
+- 关注：TokenTracker 14 密文连续三日出现；cli-connector-cache 与 orphan-pack-monitor 为新热点，后续观察复发情况。
+
+## 2026-12-05 ~ 12-07 运行中断（维护者备注，12-07 排查）
+
+- 三日 03:30 均准时启动但卡死于运行时启动阶段，90 分钟超时被杀
+  （reason_code=interrupted），未执行任何扫描命令、未产出日报——
+  非任务 prompt 或 tsd-healer 的问题。
+- 根因：WorkBuddy 插件 weixinpay 的 MCP 服务器初始化超时
+  （MCP error -32001 Request timed out），运行时陷入 startup 循环
+  （单次运行 1600+ 条 Startup 事件）。
+- 处置：WorkBuddy 设置中停用微信支付插件或重启/升级 WorkBuddy 后观察。
+  恢复后首个正常日报请补记本段中断区间（12-05~12-07 无数据），
+  并重点核查 12-04 两个新热点（cli-connector-cache / orphan-pack-monitor）
+  在中断三日期间的密文堆积情况。
