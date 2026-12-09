@@ -96,7 +96,7 @@ tsd-healer watch
 | v1.2.0 | 84bcccd | bak-gc 子命令（分诊清理）+ 通道差异化备份（relay/batch 成功即删 bak，git 保留）+ automation 增补（bak-gc + 周日健康检查）；11-30 另一会话落地，tag v1.2.0 |
 | v1.2.1 | 8171829 | 失败/未知项复盘：verify_json 支持 JSONL+BOM、backup_same_failure 复活（密文 bak 受信读比对）、共享冲突归 Locked、扫描器跳过符号链接（未知 38→16）；实测 edge-sync.log 修复闭环 |
 | v1.2.2 | 5a6e896 | 第三轮审计整改（docs/AUDIT-REPORT-2026-12-01.md）：verify JSON 片段去重、watch scan_round 单测补齐、bak-gc CLI E2E、兜底计数按 triage 归类、注释对齐实况；37 测试全绿（R5 追加后 38） |
-| v1.3.0 | — | `--force-export` 强制 git 明文导出写回（repair/repair-batch）：绕过豁免、幂等、python 非受信期可用；orphan-pack-monitor 实机 2 文件验证（延迟复验无回加密）；40 测试全绿。同日背景：仓库改 public + release 流程建立（12-07） |
+| v1.3.0 | 73de43c | `--force-export` 强制 git 明文导出写回（repair/repair-batch）：绕过豁免、幂等、python 非受信期可用；orphan-pack-monitor 实机 2 文件验证（延迟复验无回加密）；40 测试全绿。同日背景：仓库改 public + release 流程建立（12-07） |
 
 ## 6. 运行时环境要点（本机特有）
 
