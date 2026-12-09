@@ -87,3 +87,22 @@
   恢复后首个正常日报请补记本段中断区间（12-05~12-07 无数据），
   并重点核查 12-04 两个新热点（cli-connector-cache / orphan-pack-monitor）
   在中断三日期间的密文堆积情况。
+
+## 2026-12-08 16:44（恢复后首个运行，补记中断区间）
+
+- 扫描 363,716 文件（62.3s）：密文 112 / 明文 363,588 / 未知 16，较 12-04 的 237 回落，中断三日期间无密文堆积。
+- 密文分组：orphan-pack-monitor 60、.workbuddy sessions 30、TokenTracker 14、ai-ide-daily-checkin 2、edge-sync 4。
+- repair-batch：修复 8 / 锁定 30 / 失败 0 / git 豁免 74 / 回加密 0；延迟复验 8 件通过。
+- bak-gc：总 0，无残余。
+- 中断期热点核查：cli-connector-cache 81→0 未复发；orphan-pack-monitor 63→60，git status 仅 3 个 unclean，主体为 tracked & clean 豁免常态；TokenTracker 14 连续第 5 日但已进修复/豁免通道。
+- 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，非周日），跳过 AI 协助检查。摘要已追加至 2026-12-08.md。
+- 经验：unknown ~16 为稳定基线，全部是 .workbuddy\app\session\ 下被运行中宿主独占锁定的 Chromium 运行时文件（leveldb/Session Storage LOCK ×12、webview 分区 Cookies SQLite ×4、Cookies-journal ×1），head_read_failed 读不进内容无法判定。属主为宿主 App 自身（Electron 同 node 受信态），登录态/连接器正常说明 App 可读；运行期锁死不可修，重启 App 自动重建，无需排查（2026-12-08 用户问询后归档结论）。
+
+## 2026-12-09 03:30
+
+- 扫描 363,803 文件（47.2s）：密文 105 / 明文 363,682 / 未知 16，与 12-08 基本持平。
+- 密文分组：orphan-pack-monitor 60（git 豁免常态）、.workbuddy workspace/sessions 26（锁定常态）、TokenTracker 14（git 豁免）、零星 5（device-transfer 1、edge-sync 3、projects 1）。
+- repair-batch：修复 1 / 锁定 30 / 失败 0 / git 豁免 74 / 回加密 0；延迟复验 1 件通过。
+- bak-gc：总 0，无残余。
+- 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，周三非周日），跳过 AI 协助检查。摘要已追加至 2026-12-09.md。
+- 备注：TokenTracker 14 密文连续第 6 日出现，均进 git 豁免通道；orphan-pack-monitor 60 维持豁免常态。
