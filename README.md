@@ -51,6 +51,11 @@ tsd-healer detect <file>
 # 修复指定文件（自动路由：git show / 受信转写 / git 正常态豁免）
 tsd-healer repair <file1> <file2>
 
+# 强制 git 明文导出写回（v1.3.0）：绕过 git 正常态豁免，tracked & clean 件也
+# 导出 HEAD/暂存区真值落盘——目标是磁盘明文可读性（非受信进程也要读）；
+# python 非受信期可用（真值来自 git show，不依赖受信读）；幂等，备份保留
+tsd-healer repair --force-export <file1> <file2>
+
 # 批量修复（P3：从扫描报告读清单，26 文件/s，含验头/备份/回归验证护栏；
 # git 正常态豁免 + 已明文跳过（幂等）——重跑同一份报告不再无谓转写）
 tsd-healer repair-batch tsd_report.json --channel npm_tarball --limit 2000
@@ -96,6 +101,7 @@ automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = �
 |---|---|---|---|
 | A | git 管理文件 | `git show HEAD:<file>` | ✅ skills 375 文件 |
 | A' | git 正常态豁免 | tracked & clean → 不修（git 自读正常） | ✅ 2026-11-26 |
+| A+ | 强制 git 导出（v1.3.0） | `--force-export`：豁免件也导出 HEAD 真值落盘（目标=磁盘明文可读） | ✅ orphan-pack-monitor 实机 2 文件 |
 | B | npm 包（node_modules） | 文件本体受信读（转写） | ✅ 批量 26 文件/s |
 | C | pip 包（site-packages） | 文件本体受信读（转写） | ✅ P3 统一管线 |
 | D | 应用数据库/配置 | 受信读 + Rust 稳定落盘 | ✅ zcode db 142MB |

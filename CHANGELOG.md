@@ -2,6 +2,38 @@
 
 本仓库版本记录（配合 git tag；详细背景见 docs/HANDOFF.md）。
 
+## v1.3.0 (2026-12-09)
+
+### 新增：`--force-export` 强制 git 明文导出写回（repair / repair-batch）
+
+背景：用户需要 git 仓库内 tracked & clean 密文件的**磁盘明文可读性**（非受信
+进程——python/IDE——也要读），而 git 正常态豁免只保证 git 自读正常，两类
+目标冲突（反馈场景 D:\work\litellm；本机同类实测对象 orphan-pack-monitor）。
+python 非受信期 relay 通道不可用，但 git 真值不受影响——本模式应需而生：
+
+- **语义**：绕过 git 正常态豁免，tracked & clean 件也导出 HEAD/暂存区真值
+  落盘。真值来自 `git show`（不依赖 python 受信态），写入是 rust 非受信
+  直写 = 稳定明文——与豁免逻辑正交，默认行为零变化
+- **幂等**：磁盘字节已等于真值 → `already_plain` 跳过（重跑不产生无谓 bak）
+- **护栏不变**：锁定跳过、验头拦截（git 对象库污染防护）、备份保留
+  （git 通道 Keep 策略）、写入后复验、20s 延迟复验防回加密
+- **repair-batch 联动**：git 正常态件不再剔除出批；python 非受信不再中止
+  整批（降级为提示——git 通道不受影响，relay 候选逐件失败给原因）；
+  游标/幂等跳过计数（`plain_skipped`）进批量结果
+- **实机验证（orphan-pack-monitor，tracked & clean 密文 60 件中取 2）**：
+  Cargo.toml（447B，经 v1.2.1 格式怪癖兜底——TOML 被 JSON 验证误拒、
+  密文 bak 同样失败、正确判保真）与 .github/workflows/ci.yml（5,765B）
+  均 Repaired；20s 延迟复验通过（无回加密）；git diff 与 HEAD 零差异；
+  bak 经 bak-gc 正确清为 deleted_safe
+
+### 测试
+
+40 = 27 单测 + 13 E2E（repair_e2e +2：force 单文件绕豁免+幂等二跑、
+批量 force 导出豁免件）。反馈回路遵循 diagnosing-bugs 纪律：新用例先行
+验证红（旗标不存在 → CLI 拒绝），实现后转绿，既有 11 个 E2E 断言零改动
+（默认豁免语义保持）。门禁：clippy 零警告 + 真实样本回归
+（detect CONFIRMED-CIPHER）。
+
 ## v1.2.2 (2026-12-01)
 
 ### 审计整改：第三轮七维审计 R1-R4（docs/AUDIT-REPORT-2026-12-01.md）

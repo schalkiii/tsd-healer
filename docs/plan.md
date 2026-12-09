@@ -340,3 +340,39 @@ v1.0.0 审计整改存在完成度缺口，本轮补完：
       落盘（避开 python 写 %TEMP% 被 DLP 拦），合法库过/截断库败，
       python 不可用时优雅跳过；38 = 27 单测 + 11 E2E 全绿。至此
       R1-R5 全闭环
+
+### v1.3.0 force-export 轮（2026-12-09，用户反馈诊断驱动）
+
+> 12-07 会话（仓库改 public / release 流程建立 / automation 断跑修复 /
+> 系统 gitconfig 密文污染处置）详见 CHANGELOG 对应条目与
+> .workbuddy/memory/2026-12-07.md，此处不重复。
+
+- [x] **反馈输入**：用户报告 git 仓库内 tracked & clean 密文件被
+      GitNormalState 豁免不写回，而其目标是**磁盘明文可读**（非受信
+      进程——python/IDE——也要读）；python 当前非受信，relay 批量转写
+      会再落盘为密文——两类需求（git 自读正常 vs 磁盘明文）在豁免
+      逻辑上冲突，需要一个显式的「强制 Git 明文导出并写回」模式，
+      保留备份，少量文件先验证不回加密
+- [x] **根因定位**（diagnosing-bugs 纪律，红→绿）：repair.rs 豁免分支
+      `if !force_export && tracked_and_clean(...)` 前置旗标；
+      main.rs 批量预过滤 `if !force_export && git_show && is_git_normal_state`
+      保留豁免件进批；python 门禁 force 态降级为提示不中止；游标口径
+      纳入 already_plain。新用例先行验证红（旗标不存在 → CLI 拒绝），
+      实现后转绿，既有 11 个 E2E 断言零改动（默认豁免语义保持）
+- [x] **语义设计**：真值 = `git show HEAD:<rel>`（index 回退），不依赖
+      python 受信态；rust 非受信直写 = 稳定明文；字节级幂等
+      （磁盘已等于真值 → AlreadyPlain 跳过，不产生无谓 bak）；护栏
+      不变（锁定跳过 / 验头拦截防 git 对象库污染 / 备份 Keep / 复验 /
+      20s 延迟复验）
+- [x] **实机验证**（orphan-pack-monitor，tracked & clean 密文 60 件取 2）：
+      Cargo.toml（447B，经 v1.2.1 格式怪癖兜底——TOML 被 JSON 验证
+      误拒、密文 bak 同败、正确判保真）与 .github/workflows/ci.yml
+      （5,765B）均 Repaired；20s 延迟复验通过（无回加密）；git diff
+      HEAD 零差异；bak 经 bak-gc 正确清为 deleted_safe
+- [x] **环境差异披露**：反馈中 D:\work\litellm / D:\env\py3xx /
+      桌面密文文档均不存在于本机（find 全盘核验），实机验证改用
+      同类对象（tracked & clean 密文仓库）；桌面 report_only 件无真值
+      来源不可凭空恢复——与用户判断一致
+- 门禁：40 = 27 单测 + 13 E2E（repair_e2e +2）全绿、clippy 零警告、
+  真实样本回归（detect CONFIRMED-CIPHER）通过；版本 1.2.2 → 1.3.0
+  （新增行为模式，minor bump）

@@ -98,6 +98,9 @@ python 脚本内嵌在 Rust 二进制（`include_str!`），运行时落到临�
 文件判定为密文
   ├─ 在 git 仓库且被 track ──────────→ 通道 A：git show 真值
   │    └─ tracked & clean → git 正常态豁免（不修，git 自读透明）
+  │    │    └─ --force-export（v1.3.0）绕过豁免：目标从「git 自读正常」
+  │    │       切换为「磁盘明文可读」（非受信进程也要读），真值照常导出；
+  │    │       字节级幂等（磁盘已等于真值则跳过），不依赖 python 受信态
   │    └─ git 无真值（untracked）→ 降级受信读中转
   ├─ 路径含 node_modules/<pkg>/ ────→ 通道 B：受信读转写
   ├─ 路径含 site-packages/<pkg>/ ───→ 通道 C：受信读转写

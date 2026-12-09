@@ -1,6 +1,6 @@
 # tsd-healer 项目交接文档（HANDOFF）
 
-> 生成时间：2026-11-27 12:36 | 最近更新：2026-12-01 18:00（v1.2.2 审计整改轮后同步）| 版本：v1.2.2（commit 5a6e896）
+> 生成时间：2026-11-27 12:36 | 最近更新：2026-12-09 21:00（v1.3.0 force-export 轮后同步）| 版本：v1.3.0
 > 用途：供后续任意 agent / 会话无损接手 tsd-healer 项目。本文只做索引与关键机制提炼，
 > 详细内容一律引用既有工件路径，不重复正文。
 
@@ -12,17 +12,17 @@
 
 - **问题背景**：本机装有深信服 TSD 透明加密。受信进程（git/node 等）写出的文件以密文落盘；密文被非受信进程读改写后会损坏；部分场景（modify_backup 等）会持续产生密文，需要持续治理。
 - **工具能力**：三级漏斗检测（L1 魔数 → L2 熵抽验 → L3 双通道哈希）+ 四通道修复（npm 转写 / git show / trusted relay / build 脚本）+ 验证回归 + mtime 监控 + 定时兜底。
-- **当前状态**：v1.2.2，全盘密文治理至常态水位（可修密文每日清零，会话期密文不可追平由每日 automation 兜底 + bak-gc 防堆积），28 commits，远端已同步。
+- **当前状态**：v1.3.0，全盘密文治理至常态水位（可修密文每日清零，会话期密文不可追平由每日 automation 兜底 + bak-gc 防堆积）。仓库已于 2026-12-07 改 **public**（用户确认），release 挂 exe 资产；12-07 曾发生系统 gitconfig 密文污染（受信读+提权写回修复，见当日记忆）。
 
 ## 2. 仓库信息
 
 | 项 | 值 |
 |---|---|
 | 本地路径 | `D:\workspace\tsd-healer` |
-| 远端 | `https://github.com/schalkiii/tsd-healer.git`（私有，master 分支） |
-| 当前 HEAD | `5a6e896`（v1.2.2 第三轮审计整改） |
+| 远端 | `https://github.com/schalkiii/tsd-healer.git`（**public**，master 分支；12-07 用户确认公开） |
+| 当前 HEAD | v1.3.0（force-export 强制 git 明文导出） |
 | 语言/构建 | Rust，`cargo build --release` |
-| 测试门禁 | `cargo test`（27 单测 + 11 E2E：scan_e2e 5 + repair_e2e 5 + bak_gc_e2e 1）+ `cargo clippy -- -D warnings` 零警告 |
+| 测试门禁 | `cargo test`（27 单测 + 13 E2E：scan_e2e 5 + repair_e2e 7 + bak_gc_e2e 1）+ `cargo clippy -- -D warnings` 零警告 |
 
 ### 目录结构
 
@@ -43,7 +43,7 @@ src/
   verify.rs     修复后回归验证（sqlite/json/pyc magic）
   watch.rs      mtime 监控（状态文件固定二进制目录）
   main.rs       CLI 入口
-tests/          E2E 集成测试（scan_e2e 5 + repair_e2e 5 + bak_gc_e2e 1）
+tests/          E2E 集成测试（scan_e2e 5 + repair_e2e 7 + bak_gc_e2e 1）
 tools/          辅助脚本
 docs/           architecture.md / plan.md / CHANGELOG.md / 三份审计报告 / 本文件
 ```
@@ -75,7 +75,7 @@ tsd-healer watch
 ## 4. 关键机制（必须理解的 5 条）
 
 1. **三级漏斗检测**：L1 魔数（8KB 对齐 + %TSD-Header 头是密文充分判据，但反命题不成立——密文不必 8K 对齐）；L2 熵抽验；L3 双通道哈希（rust 非受信读 vs python 受信读，哈希不同=部分密文）。
-2. **git 正常态豁免**：`.git` 内 tracked & clean 的密文是受信 git 写出常态，git 自读透明，**无需修复**。工作树 tracked & clean 密文同理。批量通道另有幂等过滤（v1.1.1）：报告是快照，重跑时已明文目标自动跳过（已明文跳过计数），不再无谓转写。
+2. **git 正常态豁免**：`.git` 内 tracked & clean 的密文是受信 git 写出常态，git 自读透明，**无需修复**。工作树 tracked & clean 密文同理。**--force-export（v1.3.0）可绕过豁免**：目标是磁盘明文可读性（非受信进程也要读）时，导出 HEAD/暂存区真值落盘——真值来自 git show 不依赖 python 受信态，字节级幂等，备份保留，批量模式豁免件不剔除、python 非受信不中止。批量通道另有幂等过滤（v1.1.1）：报告是快照，重跑时已明文目标自动跳过（已明文跳过计数），不再无谓转写。
 3. **四通道修复**：npm 转写（npm tgz 真值源）/ git show（git 历史真值源）/ trusted relay（python 受信读→pwsh WriteAllBytes 稳定明文落盘）/ build 脚本重生成。备份策略通道差异化（v1.2.0）：relay/batch 真值=全字节受信读转写，成功即删 bak（DeleteOnSuccess）；git 通道真值可能比磁盘旧，保留 bak（Keep）。格式回归验证 sqlite/json(含 JSONL)/pyc，「源文件固有格式怪癖」经密文 bak 受信读比对兜底（v1.2.1 修复其读头短路失效）。
 4. **DLP 拦截三表象**：直接 PermissionError/EPERM、批量通道超时假象、写路径 W_OK=False——同一拦截勿按表象分诊。删除被拦时换通道重试（python → PowerShell → 多轮）。
 5. **会话期密文不可追平**：WorkBuddy 会话活跃期持续生成密文 modify_backup / tool-results，修复速度 < 生成速度，属已知常态。**每日 03:30 automation 兜底**（扫描 + repair-batch --limit 5000 + bak-gc，v1.2.0 起含每周日 AI 代码健康检查：失败率>10%/回加密>5/bak-gc 失败>0 触发）。rename/write 共享冲突（os error 32/33）归锁定不计失败（v1.2.1），失败率指标保真。
@@ -95,7 +95,8 @@ tsd-healer watch
 | v1.1.1 | 413479b | 实测整改：repair-batch 幂等过滤（已明文跳过，同报告三跑 2987 跳过/34 进批）、报告 meta 起止时间+时区双修、E2E +1 |
 | v1.2.0 | 84bcccd | bak-gc 子命令（分诊清理）+ 通道差异化备份（relay/batch 成功即删 bak，git 保留）+ automation 增补（bak-gc + 周日健康检查）；11-30 另一会话落地，tag v1.2.0 |
 | v1.2.1 | 8171829 | 失败/未知项复盘：verify_json 支持 JSONL+BOM、backup_same_failure 复活（密文 bak 受信读比对）、共享冲突归 Locked、扫描器跳过符号链接（未知 38→16）；实测 edge-sync.log 修复闭环 |
-| v1.2.2 | 5a6e896 | 第三轮审计整改（docs/AUDIT-REPORT-2026-12-01.md）：verify JSON 片段去重、watch scan_round 单测补齐、bak-gc CLI E2E、兜底计数按 triage 归类、注释对齐实况；37 测试全绿 |
+| v1.2.2 | 5a6e896 | 第三轮审计整改（docs/AUDIT-REPORT-2026-12-01.md）：verify JSON 片段去重、watch scan_round 单测补齐、bak-gc CLI E2E、兜底计数按 triage 归类、注释对齐实况；37 测试全绿（R5 追加后 38） |
+| v1.3.0 | — | `--force-export` 强制 git 明文导出写回（repair/repair-batch）：绕过豁免、幂等、python 非受信期可用；orphan-pack-monitor 实机 2 文件验证（延迟复验无回加密）；40 测试全绿。同日背景：仓库改 public + release 流程建立（12-07） |
 
 ## 6. 运行时环境要点（本机特有）
 
@@ -147,4 +148,5 @@ tsd-healer watch
 
 ## 10. 环境敏感信息说明
 
-本文档不含密钥/token/个人敏感信息；仓库为私有（schalkiii/tsd-healer），远端地址与分支已脱敏为必要最小信息。
+本文档不含密钥/token/个人敏感信息；仓库已公开（schalkiii/tsd-healer，12-07 用户确认 as-is 发布），
+远端地址与分支为必要最小信息。

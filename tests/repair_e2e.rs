@@ -163,6 +163,110 @@ fn repair_single_tracked_dirty_restores_head_truth() {
     assert_eq!(bak_count(&repo), 1, "修复应产生 1 个备份");
 }
 
+/// force-export（v1.3.0）：绕过 git 正常态豁免，强制导出 HEAD 真值写回磁盘。
+/// 用 --assume-unchanged 模拟 litellm 实况——磁盘密文 + git 视角 clean
+/// （真实 TSD 环境下受信 git 读密文即明文所以 status 为空，测试环境用
+/// assume-unchanged 达成同一判定），断言豁免被绕过、明文落盘、备份保留、
+/// 二跑幂等。
+#[test]
+fn repair_single_force_export_overrides_exempt() {
+    let tmp = ScratchDir::new("force");
+    let repo = make_repo(tmp.path());
+    let target = repo.join("tracked.bin");
+
+    // 磁盘写密文假件 + git 视角 clean → 默认通道会豁免，force 应绕过
+    fs::write(&target, fake_cipher(0xCC)).unwrap();
+    git(&repo, &["update-index", "--assume-unchanged", "tracked.bin"]);
+
+    let out = bin()
+        .arg("repair")
+        .arg(&target)
+        .arg("--force-export")
+        .arg("--no-delay-check")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("Repaired"),
+        "force 应绕过豁免完成 git 真值导出: {stdout}"
+    );
+    assert_eq!(out.status.code(), Some(0));
+    assert_eq!(fs::read(&target).unwrap(), TRUTH_V1, "磁盘应写回 HEAD 真值明文");
+    assert_eq!(bak_count(&repo), 1, "force 导出应保留 1 个备份");
+
+    // 幂等：磁盘字节已等于真值 → AlreadyPlain 跳过，不新增备份
+    let out2 = bin()
+        .arg("repair")
+        .arg(&target)
+        .arg("--force-export")
+        .arg("--no-delay-check")
+        .output()
+        .unwrap();
+    let stdout2 = String::from_utf8_lossy(&out2.stdout);
+    assert!(stdout2.contains("AlreadyPlain"), "二跑应幂等跳过: {stdout2}");
+    assert_eq!(out2.status.code(), Some(0), "幂等跳过不是失败");
+    assert_eq!(bak_count(&repo), 1, "幂等跳过不应新增备份");
+}
+
+/// 批量 force-export：git 正常态件不再被剔除出批，逐文件走强制导出管线；
+/// untracked 件维持「无真值 → 降级 relay → 锁定/失败不动手」双路径。
+#[test]
+fn repair_batch_force_exports_git_normal_state() {
+    let tmp = ScratchDir::new("force-batch");
+    let repo = make_repo(tmp.path());
+    let tracked = repo.join("tracked.bin");
+    let untracked = repo.join("untracked.bin");
+
+    // tracked & clean 密文态：批量豁免对象 = force 模式的主目标
+    fs::write(&tracked, fake_cipher(0xCC)).unwrap();
+    git(&repo, &["update-index", "--assume-unchanged", "tracked.bin"]);
+
+    let fwd = |p: &Path| p.to_string_lossy().replace('\\', "/");
+    let report = serde_json::json!({
+        "findings": [
+            { "path": fwd(&tracked), "verdict": "confirmed-cipher",
+              "classify": { "channel": "git_show" } },
+            { "path": fwd(&untracked), "verdict": "confirmed-cipher",
+              "classify": { "channel": "git_show" } },
+        ]
+    });
+    let report_path = tmp.path().join("report.json");
+    fs::write(&report_path, serde_json::to_string(&report).unwrap()).unwrap();
+
+    let out = bin()
+        .arg("repair-batch")
+        .arg(&report_path)
+        .arg("--force-export")
+        .arg("--no-delay-check")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+
+    // tracked & clean 进批并被导出（豁免计数应为 0）
+    assert!(
+        stdout.contains("修复 1"),
+        "tracked & clean 应被 force 导出而非豁免剔除: {stdout}"
+    );
+    assert_eq!(fs::read(&tracked).unwrap(), TRUTH_V1, "磁盘应为 HEAD 真值明文");
+    assert_eq!(bak_count(&repo), 1, "force 导出应保留备份");
+
+    // untracked：git 无真值 → 降级 relay → 锁定/失败（环境双路径），不动手
+    assert!(
+        stdout.contains("锁定 1") || stdout.contains("失败 1"),
+        "untracked 假件应为锁定或失败: {stdout}"
+    );
+    assert_eq!(
+        fs::read(&untracked).unwrap(),
+        fake_cipher(0xBB),
+        "失败件不应被改写"
+    );
+    assert!(
+        out.status.code() == Some(0) || out.status.code() == Some(1),
+        "锁定=0 / 失败=1，均合法: {:?}",
+        out.status.code()
+    );
+}
+
 #[test]
 fn repair_single_untracked_falls_to_relay_guard() {
     let tmp = ScratchDir::new("untracked");

@@ -35,6 +35,8 @@ pub struct BatchResult {
     pub repaired: usize,
     pub failed: usize,
     pub locked: usize,
+    /// force 模式：磁盘已等于真值的幂等跳过数（含豁免语义跳过，v1.3.0）
+    pub plain_skipped: usize,
     /// 修复成功的文件路径（延迟复验只查这些——锁定/失败件头仍是密文，
     /// 混入抽样会误报「疑似回加密」）
     pub repaired_paths: Vec<String>,
@@ -94,6 +96,36 @@ fn run_python_piped(code: &str, stdin_data: &str, timeout_secs: u64) -> Option<S
     } else {
         None
     }
+}
+
+/// 批量强制 git 导出（--force-export，v1.3.0）：逐文件走单文件管线——
+/// git 通道绕过豁免导出 HEAD/暂存区真值，**不依赖 python 受信态**（真值
+/// 来自 git show，写入是 rust 非受信直写）；其余通道按各自语义分诊
+/// （relay 在 python 非受信时逐件失败并给出原因，不中止整批）。
+/// 护栏与单文件完全一致：锁定跳过、验头拦截、备份保留、写入后复验。
+pub fn repair_batch_force(paths: &[PathBuf]) -> BatchResult {
+    let mut res = BatchResult::default();
+    let opts = RepairOpts { force_export: true };
+    for p in paths {
+        let channel = crate::classify::classify(p).channel;
+        let r = repair_one_opts(p, channel, &opts);
+        match r.outcome {
+            RepairOutcome::Repaired => {
+                res.repaired += 1;
+                res.repaired_paths.push(r.path.clone());
+            }
+            RepairOutcome::Locked => res.locked += 1,
+            // force 幂等跳过 / 豁免语义跳过：均计入游标消费量
+            RepairOutcome::AlreadyPlain | RepairOutcome::GitNormalState => res.plain_skipped += 1,
+            _ => {
+                res.failed += 1;
+                if res.failures.len() < 50 {
+                    res.failures.push((r.path, r.detail.unwrap_or_else(|| "unknown".into())));
+                }
+            }
+        }
+    }
+    res
 }
 
 /// 批量受信读转写修复。前提：调用方已确认 python 受信（probe 一次）。
@@ -234,6 +266,8 @@ pub enum RepairOutcome {
     /// git 正常态密文：tracked & clean（受信 git 写出的常态），豁免不修
     /// （2026-11-26 用户决策：git 自读正常，仅磁盘态密文，无需处理）
     GitNormalState,
+    /// 磁盘字节已等于真值（force-export 幂等跳过，v1.3.0）
+    AlreadyPlain,
     /// 真值来源返回密文（验头拦截），不动手
     TruthIsCipher,
     /// 文件被锁定/占用
@@ -267,8 +301,24 @@ fn is_locked(p: &Path) -> bool {
         .is_err()
 }
 
-/// 统一修复入口：按通道分发。返回 (result, 延迟复验句柄路径)。
+/// 修复行为选项（v1.3.0）。
+#[derive(Default, Clone, Copy)]
+pub struct RepairOpts {
+    /// 强制 git 明文导出写回（--force-export）：绕过 git 正常态豁免，
+    /// tracked & clean 件也导出 HEAD/暂存区真值落盘。动机：目标是磁盘
+    /// 明文可读性（非受信进程也要读），而豁免只保证 git 自读正常。
+    /// 真值来自 git show（不依赖 python 受信态），写入是 rust 非受信
+    /// 直写 = 稳定明文。仅影响 git 通道，relay 通道语义不变。
+    pub force_export: bool,
+}
+
+/// 统一修复入口（默认选项）：按通道分发。
 pub fn repair_one(path: &Path, channel: RepairChannel) -> RepairResult {
+    repair_one_opts(path, channel, &RepairOpts::default())
+}
+
+/// 统一修复入口（带选项）：按通道分发。
+pub fn repair_one_opts(path: &Path, channel: RepairChannel, opts: &RepairOpts) -> RepairResult {
     let base = RepairResult {
         path: path.to_string_lossy().to_string(),
         channel: format!("{channel:?}"),
@@ -283,7 +333,7 @@ pub fn repair_one(path: &Path, channel: RepairChannel) -> RepairResult {
 
     match channel {
         RepairChannel::GitShow => {
-            let r = repair_via_git(path, base);
+            let r = repair_via_git(path, base, opts.force_export);
             // git 无真值（untracked/ignored）时降级到受信读中转
             if r.outcome == RepairOutcome::Failed
                 && r.detail.as_deref().map(|d| d.contains("no truth")).unwrap_or(false)
@@ -359,7 +409,8 @@ pub fn is_git_normal_state(path: &Path) -> bool {
 
 /// 通道 A：git show 真值修复。
 /// 优先 HEAD（已提交），其次暂存区（git show :file，覆盖改动未提交场景）。
-fn repair_via_git(path: &Path, r: RepairResult) -> RepairResult {
+/// force_export=true（v1.3.0）时绕过 git 正常态豁免并启用字节级幂等。
+fn repair_via_git(path: &Path, r: RepairResult, force_export: bool) -> RepairResult {
     // 仓库根（-C 需要目录：取文件的父目录）
     let parent = path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| path.to_path_buf());
     let repo_root = Command::new("git")
@@ -392,7 +443,9 @@ fn repair_via_git(path: &Path, r: RepairResult) -> RepairResult {
     // ── git 正常态豁免（2026-11-26 用户决策）──
     // tracked 且不在 git status 改动集 → git 自读正常，磁盘密文是受信 git
     // 写出的常态，无需修复（豁免只对 tracked 文件生效，untracked 走降级通道）。
-    if tracked_and_clean(&root, &rel) {
+    // --force-export（v1.3.0）绕过豁免：目标从「git 自读正常」切换为
+    // 「磁盘明文可读」（非受信进程如 python/IDE 也要读），真值照常导出。
+    if !force_export && tracked_and_clean(&root, &rel) {
         return RepairResult {
             outcome: RepairOutcome::GitNormalState,
             detail: Some("tracked & clean - git reads fine, on-disk cipher is normal state".into()),
@@ -441,6 +494,20 @@ fn repair_via_git(path: &Path, r: RepairResult) -> RepairResult {
             detail: Some("git show returned cipher bytes - object store polluted".into()),
             ..r
         };
+    }
+
+    // force 幂等（v1.3.0）：磁盘字节已等于真值 → 跳过写回（重跑不产生
+    // 无谓 bak）。读失败（锁定/权限）不跳过，交写入路径分诊。
+    if force_export {
+        if let Ok(cur) = std::fs::read(path) {
+            if cur == truth {
+                return RepairResult {
+                    outcome: RepairOutcome::AlreadyPlain,
+                    detail: Some("disk bytes already equal git truth (force idempotent skip)".into()),
+                    ..r
+                };
+            }
+        }
     }
 
     write_with_backup(path, truth, r, BackupPolicy::Keep)

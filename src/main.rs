@@ -69,6 +69,11 @@ enum Command {
         /// 跳过延迟复验（默认修复后延迟 20s 抽查防异步回加密）
         #[arg(long)]
         no_delay_check: bool,
+        /// 强制 git 明文导出写回：绕过 git 正常态豁免（tracked & clean 也
+        /// 导出 HEAD/暂存区真值落盘），python 非受信期可用；幂等（磁盘已
+        /// 等于真值则跳过）；备份保留
+        #[arg(long)]
+        force_export: bool,
     },
     /// 增量监控（mtime 轮询：checkpoint 后新写入的文件做 L1 检测，密文即告警）
     Watch {
@@ -102,6 +107,10 @@ enum Command {
         /// 修复完成后延迟 20s 抽验（默认开）
         #[arg(long)]
         no_delay_check: bool,
+        /// 强制 git 明文导出写回（v1.3.0）：git 正常态件不再剔除出批，逐文件
+        /// 导出真值落盘；python 非受信不中止（git 通道不受影响）
+        #[arg(long)]
+        force_export: bool,
     },
     /// 备份件分诊清理：*.tsd-healer-bak-* 按原文件状态分诊
     /// （已明文/orphan → 删；仍密文/读不出 → 保留），python 兜底 DLP 拦截
@@ -126,10 +135,12 @@ fn main() {
         }
         Command::Detect { file, cipher_sample } => detect::run(&file, cipher_sample),
         Command::Probe { sample } => probe_cmd(sample),
-        Command::Repair { files, no_delay_check } => repair_cmd(files, no_delay_check),
+        Command::Repair { files, no_delay_check, force_export } => {
+            repair_cmd(files, no_delay_check, force_export)
+        }
         Command::Watch { paths, interval, repair } => watch::run(&paths, interval, repair),
-        Command::RepairBatch { report, channel, repo, limit, offset, no_delay_check } => {
-            repair_batch_cmd(&report, channel.as_deref(), repo.as_deref(), limit, offset, no_delay_check)
+        Command::RepairBatch { report, channel, repo, limit, offset, no_delay_check, force_export } => {
+            repair_batch_cmd(&report, channel.as_deref(), repo.as_deref(), limit, offset, no_delay_check, force_export)
         }
         Command::BakGc { paths, dry_run, report } => bak_gc_cmd(paths, dry_run, report),
     };
@@ -146,13 +157,21 @@ fn probe_cmd(sample: PathBuf) -> i32 {
     0
 }
 
-fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool) -> i32 {
-    println!("修复 {} 个文件", files.len());
+fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool, force_export: bool) -> i32 {
+    if force_export {
+        println!(
+            "修复 {} 个文件（force-export：绕过 git 正常态豁免，导出 git 真值落盘；幂等，备份保留）",
+            files.len()
+        );
+    } else {
+        println!("修复 {} 个文件", files.len());
+    }
+    let opts = repair::RepairOpts { force_export };
     let mut results = Vec::new();
     for f in &files {
         let channel = classify::classify(f).channel;
         println!("[repair] {} → 通道 {:?}", f.display(), channel);
-        let r = repair::repair_one(f, channel);
+        let r = repair::repair_one_opts(f, channel, &opts);
         println!("  结果: {:?}{}", r.outcome, r.detail.as_ref().map(|d| format!(" ({d})")).unwrap_or_default());
         results.push(r);
     }
@@ -176,12 +195,14 @@ fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool) -> i32 {
         }
     }
 
-    // git 正常态豁免不是失败（文件无需修复），不计入退出码失败数
+    // git 正常态豁免不是失败（文件无需修复），幂等跳过同理，均不计入退出码失败数
     let failed = results
         .iter()
         .filter(|r| !matches!(
             r.outcome,
-            repair::RepairOutcome::Repaired | repair::RepairOutcome::GitNormalState
+            repair::RepairOutcome::Repaired
+                | repair::RepairOutcome::GitNormalState
+                | repair::RepairOutcome::AlreadyPlain
         ))
         .count();
     if failed == 0 { 0 } else { 1 }
@@ -203,6 +224,7 @@ fn repair_batch_cmd(
     limit: usize,
     offset: usize,
     no_delay_check: bool,
+    force_export: bool,
 ) -> i32 {
     use std::path::PathBuf;
 
@@ -264,7 +286,12 @@ fn repair_batch_cmd(
     let batch: Vec<PathBuf> = taken
         .into_iter()
         .filter_map(|(p, ch, partial)| {
-            if ch.as_deref() == Some("git_show") && repair::is_git_normal_state(&p) {
+            // force 模式（v1.3.0）：git 正常态件不再剔除——它们正是强制导出
+            // 的目标（豁免保证的是 git 自读正常，force 要的是磁盘明文可读）
+            if !force_export
+                && ch.as_deref() == Some("git_show")
+                && repair::is_git_normal_state(&p)
+            {
                 git_exempt += 1;
                 return None;
             }
@@ -276,20 +303,27 @@ fn repair_batch_cmd(
         })
         .collect();
     println!(
-        "[batch] 候选 {total}（offset {offset}），本批 {}（git 正常态豁免 {git_exempt}，已明文跳过 {already_plain}）",
-        batch.len()
+        "[batch] 候选 {total}（offset {offset}），本批 {}（git 正常态豁免 {git_exempt}，已明文跳过 {already_plain}）{}",
+        batch.len(),
+        if force_export { "［force-export：git 正常态件进批强制导出］" } else { "" }
     );
     if batch.is_empty() {
         return 0;
     }
 
-    // 前提：python 受信探测（批量读的可靠性保证）
+    // 前提：python 受信探测（批量读的可靠性保证）。
+    // force 模式不依赖 python 批量读（git 真值 + rust 直写），降级为提示——
+    // relay 候选会逐件失败并给出原因，不中止整批。
     let sample = std::path::PathBuf::from(scan::DEFAULT_CIPHER_SAMPLE);
     if sample.exists() {
         let probe = dual::probe_channels(&sample);
         if !probe.python_trusted {
-            eprintln!("[batch] python 通道当前非受信，中止（密文读不出真值）");
-            return 2;
+            if force_export {
+                eprintln!("[batch] python 通道当前非受信（force 模式：git 通道不受影响，relay 候选将逐件失败）");
+            } else {
+                eprintln!("[batch] python 通道当前非受信，中止（密文读不出真值）");
+                return 2;
+            }
         }
     }
 
@@ -297,18 +331,32 @@ fn repair_batch_cmd(
     let mut total_ok = 0usize;
     let mut total_fail = 0usize;
     let mut total_locked = 0usize;
+    let mut total_plain = 0usize;
     let mut repaired_sample: Vec<String> = Vec::new();
     for chunk in batch.chunks(2000) {
         let t0 = std::time::Instant::now();
-        let r = repair::repair_batch(chunk);
+        let r = if force_export {
+            repair::repair_batch_force(chunk)
+        } else {
+            repair::repair_batch(chunk)
+        };
         println!(
-            "[batch] 片 {} 文件: 修复 {} / 锁定 {} / 失败 {}（{:.1}s）",
-            chunk.len(), r.repaired, r.locked, r.failed,
+            "[batch] 片 {} 文件: 修复 {} / 锁定 {} / 失败 {}{}（{:.1}s）",
+            chunk.len(),
+            r.repaired,
+            r.locked,
+            r.failed,
+            if r.plain_skipped > 0 {
+                format!(" / 幂等跳过 {}", r.plain_skipped)
+            } else {
+                String::new()
+            },
             t0.elapsed().as_secs_f64()
         );
         total_ok += r.repaired;
         total_locked += r.locked;
         total_fail += r.failed;
+        total_plain += r.plain_skipped;
         repaired_sample.extend(r.repaired_paths);
         for (p, reason) in r.failures.iter().take(10) {
             eprintln!("   ✗ {p}: {reason}");
@@ -318,10 +366,10 @@ fn repair_batch_cmd(
         }
     }
 
-    println!("[batch] 总计: 修复 {total_ok} / 锁定 {total_locked} / 失败 {total_fail}");
-    // 续修游标 = 本批全部消费量（修复 + 锁定 + 失败 + git 豁免 + 已明文跳过），
-    // 豁免/跳过件已处理不再进下批
-    let next = offset + total_ok + total_fail + total_locked + git_exempt + already_plain;
+    println!("[batch] 总计: 修复 {total_ok} / 锁定 {total_locked} / 失败 {total_fail} / 幂等跳过 {total_plain}");
+    // 续修游标 = 本批全部消费量（修复 + 锁定 + 失败 + git 豁免 + 已明文跳过 +
+    // force 幂等跳过），豁免/跳过件已处理不再进下批
+    let next = offset + total_ok + total_fail + total_locked + git_exempt + already_plain + total_plain;
     if next < total {
         println!("[batch] 续修: --offset {next} --limit {limit}");
     }
