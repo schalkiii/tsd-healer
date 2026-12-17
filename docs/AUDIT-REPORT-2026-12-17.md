@@ -126,13 +126,40 @@ ce64f64 单提交混入了非主题文件（I-1 的两件）+ 7 天日报文档�
 
 | id | 来源 | 严重度 | 摘要 | 状态 |
 |---|---|---|---|---|
-| I-1 | Interrogate | 中 | skills_rescan.json + check_wf_status.py 非主题产物入库 | open |
-| E-1 | 覆盖率 | 中 | 修复后 git status 清洁度无断言；仓库内 bak 无 ignore 模式 | open |
-| S-1 | Standards | 低 | BatchResult.plain_skipped 注释 force 残留 | open |
-| S-2 | Standards | 低 | HANDOFF 头部元信息停在 v1.3.0 | open |
-| I-2 | Interrogate | 低 | README:55 force-export 示例误导 | open |
-| D-1 | 写法 | 低 | RepairOpts 死接口（登记备查，不修） | waived-candidate |
-| E-2 | 覆盖率 | 低 | force 批 python 非受信分支无测（登记，接受现状） | waived-candidate |
+| I-1 | Interrogate | 中 | skills_rescan.json + check_wf_status.py 非主题产物入库 | fixed+verified（75a1e5f，git rm + 工作树删除，status 干净） |
+| E-1 | 覆盖率 | 中 | 修复后 git status 清洁度无断言；仓库内 bak 无 ignore 模式 | fixed+verified（75a1e5f，断言补入 clean 用例 + .gitignore 模式，测试 40 全绿） |
+| S-1 | Standards | 低 | BatchResult.plain_skipped 注释 force 残留 | fixed+verified（75a1e5f） |
+| S-2 | Standards | 低 | HANDOFF 头部元信息停在 v1.3.0 | fixed+verified（75a1e5f，头部/当前状态/HEAD 三处刷新） |
+| I-2 | Interrogate | 低 | README:55 force-export 示例误导 | fixed+verified（75a1e5f，示例重写为默认全量修复主语义） |
+| D-1 | 写法 | 低 | RepairOpts 死接口（登记备查，不修） | waived（最小改动保留 API 兼容；待真实选项出现再议） |
+| E-2 | 覆盖率 | 低 | force 批 python 非受信分支无测（登记，接受现状） | waived（python 非受信态不可在单测内模拟） |
+
+## 五、修复后复审（round 3，2026-12-17）
+
+- 75a1e5f 完整 diff 三轴复审：零新发现（断言逻辑核对——
+  `?? untracked.bin` 不被 `" tracked.bin"` 前缀空格匹配误伤；bak 行
+  显式排除且注明设计内 Keep 策略）
+- 验收命令完整重跑：cargo test 40 全绿（27+1+7+5）/ clippy 零警告 /
+  git status 0 行 / L3 真实样本抽验 3 件全明文（skills 规则 ×2 +
+  TokenTracker package.json）/ skills 仓库 status clean
+- 已推送 origin/master（7bd5618..75a1e5f）
+- 修复中自纠一次：E-1 首版断言误伤 untracked.bin（ends_with 匹配），
+  测试当场抓住后修正为 contains + bak 排除——审查-修复-复验闭环有效
+
+## 六、验收门禁记录（2026-12-17）
+
+- `cargo test`：40 全绿（27 单测 + bak_gc_e2e 1 + repair_e2e 7 +
+  scan_e2e 5）——bash 通道取证（修复前后各跑一次）
+- `cargo clippy --all-targets -- -D warnings`：零警告（exit 0）
+- `git status --porcelain`：0 行（提交推送后干净）
+- L3 真实样本抽验：v1.4.0 修复件 3 件全明文（skills 规则 ×2 +
+  TokenTracker dashboard/package.json）
+- 已知限制：goal-state MCP 的验收会话从 WorkBuddy 安装目录启动
+  （原生 exe CWD 不随 cd 变），cargo 无法在该环境定位 Cargo.toml
+  （exit 101）——a1/a2 的 goal-state 判定失败属执行环境限制而非
+  门禁红；goal.json 因 replan 耗尽锁 BLOCKED，按用户规则 #14 需
+  人工清理 `~/.goal-state-mcp/goal.json` 后重设。门禁真实状态以
+  本节 bash 通道取证为准
 
 ## 四、修复计划（round 2 执行）
 

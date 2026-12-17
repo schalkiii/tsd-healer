@@ -2,6 +2,22 @@
 
 本仓库版本记录（配合 git tag；详细背景见 docs/HANDOFF.md）。
 
+## v1.4.1 (2026-12-17)
+
+### 审计整改（2026-12-17 三轴 + 七维审计，报告 docs/AUDIT-REPORT-2026-12-17.md）
+
+- 移除非主题入库产物：skills_rescan.json（一次性扫描报告）、
+  tools/check_wf_status.py（临时核查脚本，结论已记日报）
+- repair_e2e 的 clean 修复用例补 git status 清洁断言（修复写出 HEAD
+  真值后解除 assume-unchanged 应保持树清洁——git checkout 密文复发 →
+  修复循环的配套保障）；.gitignore 补 `*.tsd-healer-bak-*` 模式
+  （修复目标在仓库内时 bak 防误入索引）
+- 文档对齐：BatchResult.plain_skipped 注释去 force 残留 / HANDOFF
+  头部元信息与当前状态刷新至 v1.4.0 / README repair-batch 示例改写
+  为默认全量修复主语义
+- D-1（RepairOpts 空结构体）与 E-2（force 批 python 非受信分支）
+  登记 waived，不修
+
 ## v1.4.0 (2026-12-17)
 
 ### 变更：废除 git 正常态豁免，tracked & clean 密文全部进修复通道
