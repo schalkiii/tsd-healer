@@ -52,9 +52,10 @@ tsd-healer detect <file>
 tsd-healer repair <file1> <file2>
 
 # 批量修复（P3：从扫描报告读清单，26 文件/s，含验头/备份/回归验证护栏；
-# 已明文跳过（幂等）——重跑同一份报告不再无谓转写；--force-export 逐文件
-# 单管线批修，git 通道不依赖 python 受信态）
-tsd-healer repair-batch tsd_report.json --channel npm_tarball --limit 2000
+# v1.4.0 起默认全量修复——git 通道 tracked & clean 密文同样进批；
+# 已明文跳过（幂等）——重跑同一份报告不再无谓转写；
+# --force-export 逐文件单管线批修，git 通道不依赖 python 受信态）
+tsd-healer repair-batch tsd_report.json --limit 5000
 
 # 备份件分诊清理（原文件已明文/orphan → 删；仍密文/读不出 → 保留；--dry-run 只分诊）
 tsd-healer bak-gc D:\workspace --dry-run

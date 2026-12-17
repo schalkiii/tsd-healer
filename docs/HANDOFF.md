@@ -1,6 +1,6 @@
 # tsd-healer 项目交接文档（HANDOFF）
 
-> 生成时间：2026-11-27 12:36 | 最近更新：2026-12-09 21:00（v1.3.0 force-export 轮后同步）| 版本：v1.3.0
+> 生成时间：2026-11-27 12:36 | 最近更新：2026-12-17（v1.4.0 豁免废除轮后同步）| 版本：v1.4.0
 > 用途：供后续任意 agent / 会话无损接手 tsd-healer 项目。本文只做索引与关键机制提炼，
 > 详细内容一律引用既有工件路径，不重复正文。
 
@@ -12,7 +12,7 @@
 
 - **问题背景**：本机装有深信服 TSD 透明加密。受信进程（git/node 等）写出的文件以密文落盘；密文被非受信进程读改写后会损坏；部分场景（modify_backup 等）会持续产生密文，需要持续治理。
 - **工具能力**：三级漏斗检测（L1 魔数 → L2 熵抽验 → L3 双通道哈希）+ 四通道修复（npm 转写 / git show / trusted relay / build 脚本）+ 验证回归 + mtime 监控 + 定时兜底。
-- **当前状态**：v1.3.0，全盘密文治理至常态水位（可修密文每日清零，会话期密文不可追平由每日 automation 兜底 + bak-gc 防堆积）。仓库已于 2026-12-07 改 **public**（用户确认），release 挂 exe 资产；12-07 曾发生系统 gitconfig 密文污染（受信读+提权写回修复，见当日记忆）。
+- **当前状态**：v1.4.0（git 正常态豁免废除，tracked & clean 密文全部修复），全盘密文治理至常态水位（可修密文每日清零，git 写出密文每日复发再修复属 v1.4.0 后正常态；会话期密文不可追平由每日 automation 兜底 + bak-gc 防堆积）。仓库已于 2026-12-07 改 **public**（用户确认），release 挂 exe 资产；12-07 曾发生系统 gitconfig 密文污染（受信读+提权写回修复，见当日记忆）。
 
 ## 2. 仓库信息
 
@@ -20,7 +20,7 @@
 |---|---|
 | 本地路径 | `D:\workspace\tsd-healer` |
 | 远端 | `https://github.com/schalkiii/tsd-healer.git`（**public**，master 分支；12-07 用户确认公开） |
-| 当前 HEAD | v1.3.0（force-export 强制 git 明文导出） |
+| 当前 HEAD | v1.4.0（废除 git 正常态豁免，全量修复） |
 | 语言/构建 | Rust，`cargo build --release` |
 | 测试门禁 | `cargo test`（27 单测 + 13 E2E：scan_e2e 5 + repair_e2e 7 + bak_gc_e2e 1）+ `cargo clippy -- -D warnings` 零警告 |
 

@@ -35,7 +35,7 @@ pub struct BatchResult {
     pub repaired: usize,
     pub failed: usize,
     pub locked: usize,
-    /// force 模式：磁盘已等于真值的幂等跳过数
+    /// 磁盘已等于真值的幂等跳过数（git 通道 AlreadyPlain）
     pub plain_skipped: usize,
     /// 修复成功的文件路径（延迟复验只查这些——锁定/失败件头仍是密文，
     /// 混入抽样会误报「疑似回加密」）

@@ -139,6 +139,27 @@ fn repair_single_tracked_clean_restores_head_truth() {
         "修复后应为 HEAD 真值内容"
     );
     assert_eq!(bak_count(&repo), 1, "修复应产生 1 个备份");
+
+    // 修复后 git 视角工作树保持清洁：tracked.bin 字节已等于 HEAD 真值。
+    // 解除 assume-unchanged 让 git 真正比对——若修复写出的是别的字节，
+    // 这里会以 M 状态暴露（幂等跳过语义的配套保障：git checkout 重写
+    // 密文 → 修复 → 次日复发再修的循环不应让 status 变脏）。
+    // bak 在测试仓库（无 ignore 规则，等同外部仓库实况）以 untracked
+    // 出现属设计内：git 通道 Keep 策略保留回滚手段，由 bak-gc 回收。
+    git(&repo, &["update-index", "--no-assume-unchanged", "tracked.bin"]);
+    let st = Command::new("git")
+        .arg("-C")
+        .arg(&repo)
+        .args(["status", "--porcelain"])
+        .output()
+        .unwrap();
+    let status = String::from_utf8_lossy(&st.stdout);
+    assert!(
+        !status
+            .lines()
+            .any(|l| l.contains(" tracked.bin") && !l.contains("tsd-healer-bak")),
+        "修复后 tracked.bin 应等于 HEAD 真值（不出现在 status）: {status}"
+    );
 }
 
 #[test]

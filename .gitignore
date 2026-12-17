@@ -4,5 +4,8 @@ tsd_report.json
 perf_report*.json
 *_report*.json
 backup-archive/
+# 修复管线备份件（bak 同目录改名产物，防误入 git 索引——
+# 修复目标在仓库内时 bak 落在仓库工作树）
+*.tsd-healer-bak-*
 .e2e-scratch/
 .commit-out.txt
