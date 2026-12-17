@@ -69,11 +69,6 @@ enum Command {
         /// 跳过延迟复验（默认修复后延迟 20s 抽查防异步回加密）
         #[arg(long)]
         no_delay_check: bool,
-        /// 强制 git 明文导出写回：绕过 git 正常态豁免（tracked & clean 也
-        /// 导出 HEAD/暂存区真值落盘），python 非受信期可用；幂等（磁盘已
-        /// 等于真值则跳过）；备份保留
-        #[arg(long)]
-        force_export: bool,
     },
     /// 增量监控（mtime 轮询：checkpoint 后新写入的文件做 L1 检测，密文即告警）
     Watch {
@@ -88,7 +83,7 @@ enum Command {
         repair: bool,
     },
     /// 批量修复（从扫描报告读密文清单，python 批量受信读 + rust 批量写入，
-    /// 单文件通道的 50~100 倍吞吐；git 豁免与验头护栏不变）
+    /// 单文件通道的 50~100 倍吞吐；已明文跳过与验头护栏不变）
     RepairBatch {
         /// 扫描报告 JSON（findings 里的 confirmed-cipher/confirmed-partial）
         report: PathBuf,
@@ -107,8 +102,8 @@ enum Command {
         /// 修复完成后延迟 20s 抽验（默认开）
         #[arg(long)]
         no_delay_check: bool,
-        /// 强制 git 明文导出写回（v1.3.0）：git 正常态件不再剔除出批，逐文件
-        /// 导出真值落盘；python 非受信不中止（git 通道不受影响）
+        /// 逐文件走单文件管线（git 通道：git show 真值 + rust 直写，不依赖
+        /// python 受信态；relay 候选将逐件失败给原因，不中止整批）
         #[arg(long)]
         force_export: bool,
     },
@@ -135,8 +130,8 @@ fn main() {
         }
         Command::Detect { file, cipher_sample } => detect::run(&file, cipher_sample),
         Command::Probe { sample } => probe_cmd(sample),
-        Command::Repair { files, no_delay_check, force_export } => {
-            repair_cmd(files, no_delay_check, force_export)
+        Command::Repair { files, no_delay_check } => {
+            repair_cmd(files, no_delay_check)
         }
         Command::Watch { paths, interval, repair } => watch::run(&paths, interval, repair),
         Command::RepairBatch { report, channel, repo, limit, offset, no_delay_check, force_export } => {
@@ -157,16 +152,9 @@ fn probe_cmd(sample: PathBuf) -> i32 {
     0
 }
 
-fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool, force_export: bool) -> i32 {
-    if force_export {
-        println!(
-            "修复 {} 个文件（force-export：绕过 git 正常态豁免，导出 git 真值落盘；幂等，备份保留）",
-            files.len()
-        );
-    } else {
-        println!("修复 {} 个文件", files.len());
-    }
-    let opts = repair::RepairOpts { force_export };
+fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool) -> i32 {
+    println!("修复 {} 个文件", files.len());
+    let opts = repair::RepairOpts {};
     let mut results = Vec::new();
     for f in &files {
         let channel = classify::classify(f).channel;
@@ -195,13 +183,12 @@ fn repair_cmd(files: Vec<PathBuf>, no_delay_check: bool, force_export: bool) -> 
         }
     }
 
-    // git 正常态豁免不是失败（文件无需修复），幂等跳过同理，均不计入退出码失败数
+    // 幂等跳过不是失败（磁盘已等于真值，无需修复），不计入退出码失败数
     let failed = results
         .iter()
         .filter(|r| !matches!(
             r.outcome,
             repair::RepairOutcome::Repaired
-                | repair::RepairOutcome::GitNormalState
                 | repair::RepairOutcome::AlreadyPlain
         ))
         .count();
@@ -243,8 +230,8 @@ fn repair_batch_cmd(
     };
 
     // 提取目标：confirmed-cipher / confirmed-partial，过滤通道与仓库
-    // （保留 classify 通道信息——git 正常态豁免只对 git_show 类目标做判定；
-    //   保留部分密文标记——其头部可能本就是明文，幂等过滤不适用）
+    // （保留 classify 通道信息；保留部分密文标记——其头部可能本就是明文，
+    //   幂等过滤不适用）
     let mut targets: Vec<(PathBuf, Option<String>, bool)> = Vec::new();
     for f in findings {
         let verdict = f["verdict"].as_str().unwrap_or_default();
@@ -273,28 +260,14 @@ fn repair_batch_cmd(
     let taken: Vec<(PathBuf, Option<String>, bool)> =
         targets.into_iter().skip(offset).take(limit).collect();
 
-    // git 正常态豁免（与单文件通道同一判据）：tracked & clean 的密文是受信
-    // git 写出的常态，批量转写只会制造无意义的备份累积（git 每次写文件落盘
-    // 密文 → 每日批次转写 → bak 无限累积），剔除出本批
-    //
     // 幂等过滤（仅整文件密文）：报告是扫描快照，重跑同一份报告（人工重试/
     // 断点续跑）时目标可能已修复成明文——rust 侧读头 16 字节无 %TSD 魔数
     // 即跳过，不再无谓转写（2026-11-27 实测：同报告二跑无谓重写 ~2950 件、
     // 双份 bak）。头读不出的（锁定/权限）保守保留，交批量通道分诊
-    let mut git_exempt = 0usize;
     let mut already_plain = 0usize;
     let batch: Vec<PathBuf> = taken
         .into_iter()
-        .filter_map(|(p, ch, partial)| {
-            // force 模式（v1.3.0）：git 正常态件不再剔除——它们正是强制导出
-            // 的目标（豁免保证的是 git 自读正常，force 要的是磁盘明文可读）
-            if !force_export
-                && ch.as_deref() == Some("git_show")
-                && repair::is_git_normal_state(&p)
-            {
-                git_exempt += 1;
-                return None;
-            }
+        .filter_map(|(p, _ch, partial)| {
             if !partial && !head_is_cipher(&p) {
                 already_plain += 1;
                 return None;
@@ -303,9 +276,9 @@ fn repair_batch_cmd(
         })
         .collect();
     println!(
-        "[batch] 候选 {total}（offset {offset}），本批 {}（git 正常态豁免 {git_exempt}，已明文跳过 {already_plain}）{}",
+        "[batch] 候选 {total}（offset {offset}），本批 {}（已明文跳过 {already_plain}）{}",
         batch.len(),
-        if force_export { "［force-export：git 正常态件进批强制导出］" } else { "" }
+        if force_export { "［force：逐文件单管线，git 通道不依赖 python］" } else { "" }
     );
     if batch.is_empty() {
         return 0;
@@ -315,15 +288,11 @@ fn repair_batch_cmd(
     // force 模式不依赖 python 批量读（git 真值 + rust 直写），降级为提示——
     // relay 候选会逐件失败并给出原因，不中止整批。
     let sample = std::path::PathBuf::from(scan::DEFAULT_CIPHER_SAMPLE);
-    if sample.exists() {
+    if sample.exists() && !force_export {
         let probe = dual::probe_channels(&sample);
         if !probe.python_trusted {
-            if force_export {
-                eprintln!("[batch] python 通道当前非受信（force 模式：git 通道不受影响，relay 候选将逐件失败）");
-            } else {
-                eprintln!("[batch] python 通道当前非受信，中止（密文读不出真值）");
-                return 2;
-            }
+            eprintln!("[batch] python 通道当前非受信，中止（密文读不出真值）");
+            return 2;
         }
     }
 
@@ -367,9 +336,9 @@ fn repair_batch_cmd(
     }
 
     println!("[batch] 总计: 修复 {total_ok} / 锁定 {total_locked} / 失败 {total_fail} / 幂等跳过 {total_plain}");
-    // 续修游标 = 本批全部消费量（修复 + 锁定 + 失败 + git 豁免 + 已明文跳过 +
-    // force 幂等跳过），豁免/跳过件已处理不再进下批
-    let next = offset + total_ok + total_fail + total_locked + git_exempt + already_plain + total_plain;
+    // 续修游标 = 本批全部消费量（修复 + 锁定 + 失败 + 已明文跳过 + 幂等跳过），
+    // 跳过件已处理不再进下批
+    let next = offset + total_ok + total_fail + total_locked + already_plain + total_plain;
     if next < total {
         println!("[batch] 续修: --offset {next} --limit {limit}");
     }

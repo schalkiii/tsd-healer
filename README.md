@@ -48,16 +48,12 @@ tsd-healer probe <已知密文样本路径>
 # 单文件诊断：三级漏斗全走一遍，输出判定与置信度
 tsd-healer detect <file>
 
-# 修复指定文件（自动路由：git show / 受信转写 / git 正常态豁免）
+# 修复指定文件（自动路由：git show / 受信转写；幂等——磁盘已等于真值则跳过）
 tsd-healer repair <file1> <file2>
 
-# 强制 git 明文导出写回（v1.3.0）：绕过 git 正常态豁免，tracked & clean 件也
-# 导出 HEAD/暂存区真值落盘——目标是磁盘明文可读性（非受信进程也要读）；
-# python 非受信期可用（真值来自 git show，不依赖受信读）；幂等，备份保留
-tsd-healer repair --force-export <file1> <file2>
-
 # 批量修复（P3：从扫描报告读清单，26 文件/s，含验头/备份/回归验证护栏；
-# git 正常态豁免 + 已明文跳过（幂等）——重跑同一份报告不再无谓转写）
+# 已明文跳过（幂等）——重跑同一份报告不再无谓转写；--force-export 逐文件
+# 单管线批修，git 通道不依赖 python 受信态）
 tsd-healer repair-batch tsd_report.json --channel npm_tarball --limit 2000
 
 # 备份件分诊清理（原文件已明文/orphan → 删；仍密文/读不出 → 保留；--dry-run 只分诊）
@@ -74,7 +70,7 @@ tsd-healer watch D:\workspace --interval 300 --repair
 |---|---|---|---|---|---|
 | scan | 无密文无疑似 | 有未确认疑似 | 发现密文（需修复） | — | — |
 | detect | PLAINTEXT | SUSPECT（L3 不可用） | CONFIRMED-CIPHER/PARTIAL | 读取失败 | .IPGSD 红线 |
-| repair | 全部成功（含 git 正常态豁免） | 有失败 | — | — | — |
+| repair | 全部成功（含幂等跳过） | 有失败 | — | — | — |
 | repair-batch | 无失败 | 有失败 | python 通道非受信（中止） | — | — |
 | bak-gc | 无失败 | 有失败（分诊/删除失败） | — | — | — |
 | probe | 探测完成 | — | — | — | — |
@@ -99,9 +95,7 @@ automation / 脚本判定依赖退出码：`2` = 发现需修复密文，`1` = �
 
 | 通道 | 场景 | 真值来源 | 已实战验证 |
 |---|---|---|---|
-| A | git 管理文件 | `git show HEAD:<file>` | ✅ skills 375 文件 |
-| A' | git 正常态豁免 | tracked & clean → 不修（git 自读正常） | ✅ 2026-11-26 |
-| A+ | 强制 git 导出（v1.3.0） | `--force-export`：豁免件也导出 HEAD 真值落盘（目标=磁盘明文可读） | ✅ orphan-pack-monitor 实机 2 文件 |
+| A | git 管理文件（含 tracked & clean，v1.4.0 起不再豁免） | `git show HEAD:<file>` | ✅ skills 375 文件 + 842 件存量豁免件 |
 | B | npm 包（node_modules） | 文件本体受信读（转写） | ✅ 批量 26 文件/s |
 | C | pip 包（site-packages） | 文件本体受信读（转写） | ✅ P3 统一管线 |
 | D | 应用数据库/配置 | 受信读 + Rust 稳定落盘 | ✅ zcode db 142MB |

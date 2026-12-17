@@ -103,7 +103,6 @@ fn scan_round(paths: &[PathBuf], checkpoint: u64, do_repair: bool) -> usize {
                 let r = repair::repair_one(path, channel);
                 match r.outcome {
                     RepairOutcome::Repaired => println!("[watch]   已修复（{}）", r.channel),
-                    RepairOutcome::GitNormalState => println!("[watch]   git 正常态豁免"),
                     _ => eprintln!("[watch]   修复失败: {:?} {:?}", r.outcome, r.detail),
                 }
             }

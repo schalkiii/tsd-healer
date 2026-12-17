@@ -59,7 +59,7 @@ tsd-healer probe <path>          # 探测 python 受信状态
 tsd-healer scan --report D:/workspace/tsd-healer/daily_report.json
 # 注意：--report 路径用正斜杠，反斜杠会被 shell 剥离
 
-# 批量修复（26 文件/s；git 正常态豁免 + 已明文跳过幂等过滤，重跑同一份报告无害；
+# 批量修复（26 文件/s；已明文跳过幂等过滤，重跑同一份报告无害；
 # relay/batch 修复成功即自动删 bak，git 通道保留 bak——v1.2.0 通道差异化策略）
 tsd-healer repair-batch --report <report.json> --limit 5000
 
@@ -75,7 +75,7 @@ tsd-healer watch
 ## 4. 关键机制（必须理解的 5 条）
 
 1. **三级漏斗检测**：L1 魔数（8KB 对齐 + %TSD-Header 头是密文充分判据，但反命题不成立——密文不必 8K 对齐）；L2 熵抽验；L3 双通道哈希（rust 非受信读 vs python 受信读，哈希不同=部分密文）。
-2. **git 正常态豁免**：`.git` 内 tracked & clean 的密文是受信 git 写出常态，git 自读透明，**无需修复**。工作树 tracked & clean 密文同理。**--force-export（v1.3.0）可绕过豁免**：目标是磁盘明文可读性（非受信进程也要读）时，导出 HEAD/暂存区真值落盘——真值来自 git show 不依赖 python 受信态，字节级幂等，备份保留，批量模式豁免件不剔除、python 非受信不中止。批量通道另有幂等过滤（v1.1.1）：报告是快照，重跑时已明文目标自动跳过（已明文跳过计数），不再无谓转写。
+2. **git 通道全量修复（v1.4.0 起豁免废除）**：tracked & clean 的密文同样走 `git show` HEAD/暂存区真值写回——磁盘明文可读性（非受信进程也要读）优先于 git 自读正常。字节级幂等：磁盘已等于真值则跳过写回（不产生无谓 bak）。`repair-batch --force-export` 为逐文件单管线批修（git 通道不依赖 python 受信态，python 非受信期可用）。批量通道另有幂等过滤（v1.1.1）：报告是快照，重跑时已明文目标自动跳过（已明文跳过计数），不再无谓转写。
 3. **四通道修复**：npm 转写（npm tgz 真值源）/ git show（git 历史真值源）/ trusted relay（python 受信读→pwsh WriteAllBytes 稳定明文落盘）/ build 脚本重生成。备份策略通道差异化（v1.2.0）：relay/batch 真值=全字节受信读转写，成功即删 bak（DeleteOnSuccess）；git 通道真值可能比磁盘旧，保留 bak（Keep）。格式回归验证 sqlite/json(含 JSONL)/pyc，「源文件固有格式怪癖」经密文 bak 受信读比对兜底（v1.2.1 修复其读头短路失效）。
 4. **DLP 拦截三表象**：直接 PermissionError/EPERM、批量通道超时假象、写路径 W_OK=False——同一拦截勿按表象分诊。删除被拦时换通道重试（python → PowerShell → 多轮）。
 5. **会话期密文不可追平**：WorkBuddy 会话活跃期持续生成密文 modify_backup / tool-results，修复速度 < 生成速度，属已知常态。**每日 03:30 automation 兜底**（扫描 + repair-batch --limit 5000 + bak-gc，v1.2.0 起含每周日 AI 代码健康检查：失败率>10%/回加密>5/bak-gc 失败>0 触发）。rename/write 共享冲突（os error 32/33）归锁定不计失败（v1.2.1），失败率指标保真。
@@ -97,6 +97,7 @@ tsd-healer watch
 | v1.2.1 | 8171829 | 失败/未知项复盘：verify_json 支持 JSONL+BOM、backup_same_failure 复活（密文 bak 受信读比对）、共享冲突归 Locked、扫描器跳过符号链接（未知 38→16）；实测 edge-sync.log 修复闭环 |
 | v1.2.2 | 5a6e896 | 第三轮审计整改（docs/AUDIT-REPORT-2026-12-01.md）：verify JSON 片段去重、watch scan_round 单测补齐、bak-gc CLI E2E、兜底计数按 triage 归类、注释对齐实况；37 测试全绿（R5 追加后 38） |
 | v1.3.0 | 73de43c | `--force-export` 强制 git 明文导出写回（repair/repair-batch）：绕过豁免、幂等、python 非受信期可用；orphan-pack-monitor 实机 2 文件验证（延迟复验无回加密）；40 测试全绿。同日背景：仓库改 public + release 流程建立（12-07） |
+| v1.4.0 | （本次） | 废除 git 正常态豁免（v1.1.0 逆向）：tracked & clean 密文全部进修复通道，git 通道幂等通用化；842 件豁免滞留存量一轮修复清零（修复 845/锁定 30/失败 0）；40 测试全绿 |
 
 ## 6. 运行时环境要点（本机特有）
 
@@ -109,7 +110,7 @@ tsd-healer watch
 ## 7. 已知未决项 / 后续方向
 
 - **会话期密文常态**：每日 03:30 automation 兜底运行中（repair-batch + bak-gc，
-  v1.1.0 起豁免 git 正常态密文、v1.2.0 起成功即删 bak），无需人工干预；
+  v1.4.0 起全部密文进修复通道、v1.2.0 起成功即删 bak），无需人工干预；
   如发现大面积异常增长再排查。
 - **报告「未知」基线（v1.2.1 起）**：符号链接已跳过（symlinks_skipped 计数），
   剩余未知 ≈16 为 Electron 会话运行时锁件（app/session 下 LOCK/Cookies，
@@ -117,7 +118,7 @@ tsd-healer watch
 - **修复备份存量已清理（2026-11-27 用户确认）**：删除 158,310 个 / ~1.7 GB
   治理残留（smartdns-rs 119,536、.mcp 归档内 bak 16,024、.workbuddy 21,876
   等，cmd del + PowerShell 各一轮清零），保留 workbuddy.db 系列 DB 备份 5 +
-  automation prompt 备份 2。v1.1.0 豁免 + v1.1.1 幂等落地后不再新增无谓 bak。
+  automation prompt 备份 2。v1.4.0 全量修复 + 幂等跳过落地后不再新增无谓 bak。
   `.mcp-cipher-bak-20261125-193738` 快照本体（16,317 个非 bak 文件）保留，
   待后续单独决策。明细见 .workbuddy/memory/2026-11-27.md。
 - **audit 报告**：2026-11-25 轮（R1-R7）、2026-11-27 轮（R1-R5）、

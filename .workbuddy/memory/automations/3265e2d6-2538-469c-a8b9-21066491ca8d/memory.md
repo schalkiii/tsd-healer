@@ -106,3 +106,76 @@
 - bak-gc：总 0，无残余。
 - 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，周三非周日），跳过 AI 协助检查。摘要已追加至 2026-12-09.md。
 - 备注：TokenTracker 14 密文连续第 6 日出现，均进 git 豁免通道；orphan-pack-monitor 60 维持豁免常态。
+
+## 2026-12-10 03:30
+
+- 扫描 365,687 文件（66.5s）：密文 452 / 明文 365,219 / 未知 16。
+- 密文分组：TokenTracker 358（激增）、orphan-pack-monitor 58、.workbuddy/workspace 26、其余零星（logs 2、ai-ide-daily-checkin 2、device-transfer/projects/settings.json/edge-sync db 各 1-2）。
+- TokenTracker 激增核查：14→358，git status clean，358 全部 tracked & clean 的 git 写出常态（近期 doubao 相关提交引发的 checkout 重写），走豁免通道不修，属正常态。
+- repair-batch：修复 7 / 锁定 30 / 失败 0 / git 豁免 415 / 回加密 0；延迟复验 7 件通过。
+- 今日新修复 settings.json + settings.json.bak（宿主配置文件，此前连日锁定），复验均为明文。
+- bak-gc：总 0，无残余。
+- 无异常信号，跳过 AI 协助检查。摘要已追加至 2026-12-10.md。
+
+## 2026-12-11 03:30
+
+- 扫描 365,645 文件（66.5s）：密文 449 / 明文 365,180 / 未知 16，与 12-10 的 452 基本持平。
+- 密文分组：TokenTracker 357（git 豁免常态，连续两日）、orphan-pack-monitor 58（git 豁免常态）、.workbuddy/workspace/sessions 26（锁定常态）、.workbuddy/logs 2、ai-ide-daily-checkin 2、零星 4。
+- repair-batch：修复 4 / 锁定 30 / 失败 0 / git 豁免 415 / 回加密 0；延迟复验 4 件通过。锁定项均为会话活跃常态（Permission denied + db-wal/shm 占用）。
+- bak-gc：总 0，无残余。
+- 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，周五非周日），跳过 AI 协助检查。摘要已写入 2026-12-11.md（当日新建）。
+
+## 2026-12-12 03:30
+
+- 扫描 365,971 文件（65.8s）：密文 545 / 明文 365,410 / 未知 16，较 12-11 的 449 上升（+96）。
+- 密文分组：TokenTracker 357（git 豁免常态，连续三日）、.workbuddy/binaries cli-connector-cache 91（12-04 后复发，全部修复）、orphan-pack-monitor 58（git 豁免常态）、.workbuddy/workspace sessions 26（锁定常态）、tencent-docx venv __pycache__ 7（新热点，.pyc 非受信写入被异步加密）、零星 6（edge-sync 2、logs 2、device-transfer 1、projects 1）。
+- repair-batch：修复 100 / 锁定 30 / 失败 0 / git 豁免 415 / 回加密 0；延迟复验 100 件通过。
+- bak-gc：总 0，无残余。
+- 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，周六非周日），跳过 AI 协助检查。摘要已写入 2026-12-12.md（当日新建）。
+- 关注：cli-connector-cache 复发 91 全修复；tencent-docx venv .pyc 首次出现（7 个已修复），后续观察是否随宿主重启再生成。
+
+## 2026-12-13 03:30
+
+- 扫描 365,967 文件（71.2s）：密文 463 / 明文 365,488 / 未知 16，较 12-12 的 545 回落。
+- 密文分组：TokenTracker 357（git 豁免常态，连续第 4 日）、orphan-pack-monitor 58（git 豁免常态）、waveform_mcp 13（**新热点**：git status clean，12 tracked & clean 豁免 + 1 untracked 缓存 .pkl 修复）、.workbuddy sessions 26（锁定常态）、零星 9。
+- repair-batch：修复 6 / 锁定 30 / 失败 0 / git 豁免 427 / 回加密 0；延迟复验 6 件通过（6+30+427=463 对账一致）。
+- bak-gc：总 0，无残余。
+- 周日 AI 协助检查（审查 v1.3.0 `--force-export`，提交 73de43c）：repair_batch_force 幂等/护栏/游标/退出码逻辑完备，无正确性问题；一个低优先级可选优化点（force 批量下 relay 候选逐件 probe python 受信态可优化为批前一次探测），今日批仅 36 件无影响，不动手。
+- waveform_mcp 模式与 12-10 TokenTracker 激增相同（git checkout 重写常态），进豁免通道，观察复发。tencent-docx venv .pyc 7 个未再出现（12-12 修复后未复发）。摘要已写入 2026-12-13.md。
+
+## 2026-12-14 03:30
+
+- 扫描 365,971 文件（60.1s）：密文 470 / 明文 365,485 / 未知 16，较 12-13 的 463 基本持平。
+- 密文分组：TokenTracker 357（git 豁免常态，连续第 5 日）、orphan-pack-monitor 58（git 豁免常态）、waveform-debug 20（19 tracked 豁免 + 1 untracked 缓存 .pkl 修复，第 2 日出现）、.workbuddy sessions 26（锁定常态）、零星 9。
+- repair-batch：修复 6 / 锁定 30 / 失败 0 / git 豁免 434 / 回加密 0；延迟复验 6 件通过（6+30+434=470 对账一致）。
+- bak-gc：总 0，无残余。
+- 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，周一非周日），跳过 AI 协助检查。摘要已写入 2026-12-14.md。
+- 备注：今日新增 tools/check_wf_status.py 辅助脚本（区分 waveform-debug 密文 tracked/untracked 属性，bash 内联 python 反斜杠转义被剥离所致）。waveform-debug 属 git checkout 重写常态，观察复发。
+
+## 2026-12-15 03:30
+
+- 扫描 364,851 文件（81.2s）：密文 1,799 / 明文 363,019 / 未知 33，较 12-14 的 470 上升（+1,329）。
+- 密文分组：ai-doc-paper/venv 917（**新热点**，PipRecord 通道）、tencent-docx/venv 413（12-12 仅 7 个 .pyc，暴涨复发）、TokenTracker 357（git 豁免第 6 日）、orphan-pack-monitor 58、sessions 27（锁定常态）、waveform-debug 19、零星 8。
+- repair-batch（一轮）：修复 1,335 / 锁定 30 / 失败 0 / git 豁免 434 / 回加密 0；延迟复验抽验 100 件通过（对账一致）。
+- bak-gc：总 0，无残余。
+- 无异常信号（失败 0 / 回加密 0 / bak-gc 失败 0，周二非周日），跳过 AI 协助检查。摘要已写入 2026-12-15.md。
+- 关注：两个 venv 热点共 1,330 全修复（PipRecord 通道=venv 站点包重装源），观察插件升级重装时是否再生成。
+
+## 2026-12-16 03:30
+
+- 扫描 364,873 文件（68.6s）：密文 469 / 明文 364,372 / 未知 32，较 12-15 的 1,799 大幅回落（venv 热点未复发）。
+- 密文分组：TokenTracker 358（git 豁免常态）、orphan-pack-monitor 58（git 豁免常态）、.workbuddy/workspace sessions 26（锁定常态）、waveform-debug 19、.workbuddy/logs 2、ai-ide-daily-checkin 2、零星 4。
+- repair-batch：修复 4 / 锁定 30 / 失败 0 / git 豁免 435 / 疑似回加密 1（对账一致 4+30+435=469）。回加密 1 = 12-15 edge-sync.log，宿主回写常态，低于阈值 5。
+- bak-gc：总 0，无残余。
+- 无异常信号（失败 0 / 回加密 1 < 5 / bak-gc 失败 0 / 周三非周日），跳过 AI 协助检查。摘要已写入 2026-12-16.md（当日新建）。
+- 关注：12-15 修复的 venv 热点（ai-doc-paper 917 + tencent-docx 413）今日未复发，PipRecord 通道修复有效。
+
+## 2026-12-17 03:30
+
+- 扫描 365,086 文件（70.0s）：密文 879 / 明文 364,174 / 未知 33，较 12-16 的 469 上升（+410）。
+- 密文分组：TokenTracker 735（激增 358→735，全部 tracked & clean git 豁免，dashboard 329/cloudflare 146/test 78，checkout 重写常态）、orphan-pack-monitor 58（豁免常态）、skills 32（tracked & clean 豁免）、sessions 27（锁定常态）、waveform-debug 19（豁免常态）、零星 8。
+- repair-batch：修复 7 / 锁定 30 / 失败 0 / git 豁免 842 / 回加密 1（12-16 edge-sync.log 宿主回写常态）（对账一致 7+30+842=879）；延迟复验 7 件通过。
+- bak-gc：总 0，无残余。
+- 无异常信号（失败 0 / 回加密 1 < 5 / bak-gc 失败 0 / 周四非周日），跳过 AI 协助检查。摘要已写入 2026-12-17.md（当日新建）。
+- 经验：git ls-files 输出对非 ASCII 路径默认八进制转义（core.quotepath），Python 直拼路径比对会误判 untracked；正确做法用 `git ls-files -v` 看 H 标志或 `-z` + quotepath=false 解析。skills"14 个 untracked"实为该误差，全为 tracked。
+- 关注：unknown 33 较基线 16 翻倍，全为 app/session Chromium 运行时（leveldb/Cookies），会话活跃锁定常态；TokenTracker 735 历史新高，观察后续走势。

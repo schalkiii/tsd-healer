@@ -1,0 +1,1141 @@
+{
+  "meta": {
+    "started": "2026-12-16 12:02:49+08:00",
+    "finished": "2026-12-16 12:02:50+08:00",
+    "duration_secs": 0.4356092,
+    "paths": [
+      "D:\\workspace\\skills"
+    ],
+    "channel_probe": null
+  },
+  "summary": {
+    "scanned": 2165,
+    "skipped_scope": 1121,
+    "symlinks_skipped": 0,
+    "forbidden_skipped": 0,
+    "read_errors": 0,
+    "confirmed_cipher": 93,
+    "confirmed_partial": 0,
+    "suspect": 0,
+    "plaintext": 2072,
+    "unknown": 0
+  },
+  "findings": [
+    {
+      "path": "D:\\workspace\\skills\\.markdownlintignore",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\.workbuddy\\memory\\2026-11-04.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "trusted_relay",
+        "reason": "app data dir (trusted-read + stable write)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\.workbuddy\\memory\\2026-11-05.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "trusted_relay",
+        "reason": "app data dir (trusted-read + stable write)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\.workbuddy\\memory\\2026-11-08.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "trusted_relay",
+        "reason": "app data dir (trusted-read + stable write)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\.workbuddy\\memory\\2026-11-14.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "trusted_relay",
+        "reason": "app data dir (trusted-read + stable write)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\docs\\sync-methodology.md",
+      "verdict": "confirmed-cipher",
+      "size": 49152,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\docs\\tsd-playbook.md",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\hooks\\pre-commit",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\hooks\\pre-push",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\claude\\CLAUDE.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\claude\\rules\\RTK命令压缩规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\rules\\AI编程规则.mdc",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\rules\\Lint清理规则.mdc",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\rules\\PowerShell执行规范(Windows).mdc",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\rules\\TSD透明加密环境规则.mdc",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\rules\\仿真与清理规则.mdc",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\rules\\命令执行防卡死规则.mdc",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\rules\\并行协作规则.mdc",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\rules\\非交互模式命令.mdc",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codebuddy\\settings.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\codex\\mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\doubao\\mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\qoder\\AGENTS.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\qoder\\mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\qoder\\settings.json",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\trae\\mcp\\global-mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\trae\\rules\\TSD透明加密环境规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\trae\\skill-config.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\trae-solo\\mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\workbuddy\\mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\workbuddy\\MEMORY.md",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\workbuddy\\rules-digest.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\ides\\zcode\\mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\mcp\\machines.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\mcp\\mcp.json",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\rules\\AI编程规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\rules\\Lint清理规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\rules\\PowerShell执行规范(Windows).md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\rules\\TSD透明加密环境规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\rules\\仿真与清理规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\rules\\命令执行防卡死规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\rules\\非交互模式命令.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\backup.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\codex-toml.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\mcp-lib.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\mcp-resolve.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\memory-inventory.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\prefer-newer-apply.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\prefer-newer-git.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\prefer-newer-lib.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\prefer-newer-mcp.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\prefer-newer-rules.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\prefer-newer-skills.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\prefer-newer.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\restore.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\rules-sync.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 28672,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\security-lib.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\skill-lib.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\sync-lock.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\sync.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\scripts\\trusted-io.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\brainstorming\\SKILL.md",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\code-review\\SKILL.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\codebase-design\\DESIGN-IT-TWICE.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\NOTICE",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\references\\cleanup-protocol.md",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\references\\playbook-windows-application-lifecycle-audit.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\references\\playbook-windows-application-migration.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\references\\playbook-windows-browser-policy-audit.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\references\\playbook-windows-migration-history-recovery.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\references\\rule-source-contract.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\references\\tools-windows.md",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\computer-repair-skill\\SKILL.md",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\goal-dev-loop\\SKILL.md",
+      "verdict": "confirmed-cipher",
+      "size": 32768,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\handoff\\SKILL.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\humanizer\\README.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\implement\\SKILL.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\kimi-webbridge\\SKILL.md",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\openwrt-router-ops\\REFERENCE.md",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\repo-rules\\references\\AI编程规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\repo-rules\\references\\Lint清理规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\repo-rules\\references\\PowerShell执行规范(Windows).md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\repo-rules\\references\\TSD透明加密环境规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\repo-rules\\references\\仿真与清理规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\repo-rules\\references\\命令执行防卡死规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 16384,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\repo-rules\\references\\并行协作规则.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\repo-rules\\references\\非交互模式命令.md",
+      "verdict": "confirmed-cipher",
+      "size": 8192,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\writing-skills\\references\\discovery.md",
+      "verdict": "confirmed-cipher",
+      "size": 12288,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\writing-skills\\references\\testing-skills-with-subagents.md",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\skills\\writing-skills\\SKILL.md",
+      "verdict": "confirmed-cipher",
+      "size": 24576,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\tests\\prefer-newer.Tests.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 69632,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    },
+    {
+      "path": "D:\\workspace\\skills\\tests\\scripts.Tests.ps1",
+      "verdict": "confirmed-cipher",
+      "size": 20480,
+      "classify": {
+        "channel": "git_show",
+        "reason": "inside a git repository (verify tracked in P2)"
+      },
+      "evidence": {
+        "magic_offset0": "%TSD-Header-###%"
+      }
+    }
+  ]
+}

@@ -2,6 +2,40 @@
 
 本仓库版本记录（配合 git tag；详细背景见 docs/HANDOFF.md）。
 
+## v1.4.0 (2026-12-17)
+
+### 变更：废除 git 正常态豁免，tracked & clean 密文全部进修复通道
+
+背景：豁免机制（v1.1.0 引入，2026-11-26 决策）认定 tracked & clean 的磁盘
+密文是「受信 git 写出的常态」不修。但实际运行中豁免件持续累积——TokenTracker
+358→735 激增（git checkout 重写常态）、orphan-pack-monitor 58、skills 32 等，
+每日 800+ 件密文以「豁免」名义滞留磁盘，非受信进程（python/IDE）读到的仍是
+密文。用户决策（2026-12-17）：磁盘明文可读性优先，全部恢复，不再豁免。
+
+- **行为反转**：单文件通道（repair / scan --repair / watch --repair）删除
+  tracked & clean 豁免分支与 `GitNormalState` 枚举，git 通道一律
+  `git show` HEAD/暂存区真值写回；批量通道（repair-batch）删除豁免
+  预剔除，全部目标进批（relay 转写通道）
+- **幂等通用化**：git 通道字节级幂等跳过（磁盘已等于真值 → `AlreadyPlain`，
+  不产生无谓 bak）从 force 限定改为默认行为；批量通道已明文跳过（头部
+  魔数检测）保持不变——两者协同防重跑累积备份
+- **CLI 收敛**：`repair --force-export` 删除（豁免已不存在，无对象可绕）；
+  `repair-batch --force-export` 保留但语义更新为「逐文件单管线批修」
+  （git 通道不依赖 python 受信态，python 非受信期可用）
+- **豁免判据函数清理**：`tracked_and_clean` / `is_git_normal_state` 删除
+  （无调用方）；豁免计数字段（scan/watch/批量统计）同步移除
+- **存量修复实机验证**：842 个豁免滞留密文（TokenTracker 735 + orphan-pack-monitor
+  58 + skills 32 + waveform-debug 19 等）一轮修复 845 / 锁定 30 / 失败 0，
+  抽验 100 件无回加密，git status clean，bak-gc 零残留
+
+### 测试
+
+40 = 27 单测 + 13 E2E。豁免语义用例反转：`repair_single_tracked_clean_exempt`
+→ `repair_single_tracked_clean_restores_head_truth`（clean 密文同样修复）；
+force 单文件用例 → `repair_single_git_truth_idempotent`（幂等二跑不再绑定
+force 旗标）；批量豁免+护栏复合用例 → 幂等跳过+护栏复合。门禁：clippy
+零警告 + 40 测试全绿 + 存量 842 件实机修复验证。
+
 ## v1.3.0 (2026-12-09)
 
 ### 新增：`--force-export` 强制 git 明文导出写回（repair / repair-batch）

@@ -1,10 +1,11 @@
-//! tests/repair_e2e.rs —— 修复管线集成测试（git 正常态豁免 + 通道 A 修复 + 护栏）。
+//! tests/repair_e2e.rs —— 修复管线集成测试（git 通道修复 + 护栏）。
 //!
 //! 构造临时 git 仓库与三种态的文件（tracked & clean / tracked & dirty /
-//! untracked），驱动二进制跑 repair 与 repair-batch，断言豁免判定、git show
-//! 真值修复与护栏行为。密文样本为程序构造的 %TSD 头假件（非真加密）：受信
-//! 进程读它会被 DLP 拒（TSD 篡改防御，2026-11-27 实测），非受信读原样返回
-//! 假密文字节——正好覆盖「验头护栏」与「锁定」两条不动手路径。
+//! untracked），驱动二进制跑 repair 与 repair-batch，断言 git show 真值
+//! 修复与护栏行为（v1.4.0 起 tracked & clean 密文同样进修复通道，不再豁免）。
+//! 密文样本为程序构造的 %TSD 头假件（非真加密）：受信进程读它会被 DLP 拒
+//! （TSD 篡改防御，2026-11-27 实测），非受信读原样返回假密文字节——正好
+//! 覆盖「验头护栏」与「锁定」两条不动手路径。
 //!
 //! 暂存目录选址约束（均为本机实测约束）：
 //! - 不用 %TEMP%：DLP/safe-delete 守卫拦 git 对 %TEMP% 内文件的读（Permission denied）
@@ -95,7 +96,7 @@ fn make_repo(base: &Path) -> PathBuf {
     repo
 }
 
-/// 目录内 tsd-healer 备份文件计数（豁免/护栏生效时应为 0）。
+/// 目录内 tsd-healer 备份文件计数（护栏/幂等生效时应为 0）。
 fn bak_count(dir: &Path) -> usize {
     fs::read_dir(dir)
         .map(|rd| {
@@ -111,11 +112,16 @@ fn bak_count(dir: &Path) -> usize {
 }
 
 #[test]
-fn repair_single_tracked_clean_exempt() {
-    let tmp = ScratchDir::new("exempt");
+fn repair_single_tracked_clean_restores_head_truth() {
+    let tmp = ScratchDir::new("clean");
     let repo = make_repo(tmp.path());
     let target = repo.join("tracked.bin");
-    let before = fs::read(&target).unwrap();
+
+    // tracked & clean（磁盘密文 + git 视角 clean）→ 同样进修复通道：
+    // git show 取 HEAD 真值（TRUTH_V1 明文）→ 验头通过 → 备份 + 落盘 → Repaired
+    // （v1.4.0 起不再豁免：磁盘明文可读性优先于 git 自读正常）
+    fs::write(&target, fake_cipher(0xCC)).unwrap();
+    git(&repo, &["update-index", "--assume-unchanged", "tracked.bin"]);
 
     let out = bin()
         .arg("repair")
@@ -125,14 +131,14 @@ fn repair_single_tracked_clean_exempt() {
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
 
-    // tracked & clean → git 正常态豁免：不改文件、不产生备份、不算失败
-    assert!(
-        stdout.contains("GitNormalState"),
-        "应判定 git 正常态豁免: {stdout}"
+    assert!(stdout.contains("Repaired"), "tracked & clean 应被修复: {stdout}");
+    assert_eq!(out.status.code(), Some(0));
+    assert_eq!(
+        fs::read(&target).unwrap(),
+        TRUTH_V1,
+        "修复后应为 HEAD 真值内容"
     );
-    assert_eq!(out.status.code(), Some(0), "豁免不是失败，应退出 0");
-    assert_eq!(fs::read(&target).unwrap(), before, "豁免文件不应被改写");
-    assert_eq!(bak_count(&repo), 0, "豁免不应产生备份");
+    assert_eq!(bak_count(&repo), 1, "修复应产生 1 个备份");
 }
 
 #[test]
@@ -141,7 +147,7 @@ fn repair_single_tracked_dirty_restores_head_truth() {
     let repo = make_repo(tmp.path());
     let target = repo.join("tracked.bin");
 
-    // 提交后改动（dirty）→ 豁免失效 → git show 取 HEAD 真值（TRUTH_V1 明文）
+    // 提交后改动（dirty）→ git show 取 HEAD 真值（TRUTH_V1 明文）
     // → 验头通过 → 备份 + 落盘 + 复验 → Repaired
     fs::write(&target, fake_cipher(0xCC)).unwrap();
 
@@ -163,42 +169,30 @@ fn repair_single_tracked_dirty_restores_head_truth() {
     assert_eq!(bak_count(&repo), 1, "修复应产生 1 个备份");
 }
 
-/// force-export（v1.3.0）：绕过 git 正常态豁免，强制导出 HEAD 真值写回磁盘。
-/// 用 --assume-unchanged 模拟 litellm 实况——磁盘密文 + git 视角 clean
-/// （真实 TSD 环境下受信 git 读密文即明文所以 status 为空，测试环境用
-/// assume-unchanged 达成同一判定），断言豁免被绕过、明文落盘、备份保留、
-/// 二跑幂等。
+/// git 通道幂等：磁盘字节已等于 git 真值 → AlreadyPlain 跳过，不新增备份。
+/// 用 --assume-unchanged 模拟 git 视角 clean 的密文态修复后再跑一遍。
 #[test]
-fn repair_single_force_export_overrides_exempt() {
-    let tmp = ScratchDir::new("force");
+fn repair_single_git_truth_idempotent() {
+    let tmp = ScratchDir::new("idem");
     let repo = make_repo(tmp.path());
     let target = repo.join("tracked.bin");
 
-    // 磁盘写密文假件 + git 视角 clean → 默认通道会豁免，force 应绕过
+    // 第一轮：密文态修复为 HEAD 真值
     fs::write(&target, fake_cipher(0xCC)).unwrap();
     git(&repo, &["update-index", "--assume-unchanged", "tracked.bin"]);
-
-    let out = bin()
+    let out1 = bin()
         .arg("repair")
         .arg(&target)
-        .arg("--force-export")
         .arg("--no-delay-check")
         .output()
         .unwrap();
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(
-        stdout.contains("Repaired"),
-        "force 应绕过豁免完成 git 真值导出: {stdout}"
-    );
-    assert_eq!(out.status.code(), Some(0));
-    assert_eq!(fs::read(&target).unwrap(), TRUTH_V1, "磁盘应写回 HEAD 真值明文");
-    assert_eq!(bak_count(&repo), 1, "force 导出应保留 1 个备份");
+    assert!(String::from_utf8_lossy(&out1.stdout).contains("Repaired"));
+    assert_eq!(fs::read(&target).unwrap(), TRUTH_V1);
 
-    // 幂等：磁盘字节已等于真值 → AlreadyPlain 跳过，不新增备份
+    // 第二轮：磁盘字节已等于真值 → 幂等跳过，不新增备份
     let out2 = bin()
         .arg("repair")
         .arg(&target)
-        .arg("--force-export")
         .arg("--no-delay-check")
         .output()
         .unwrap();
@@ -208,8 +202,9 @@ fn repair_single_force_export_overrides_exempt() {
     assert_eq!(bak_count(&repo), 1, "幂等跳过不应新增备份");
 }
 
-/// 批量 force-export：git 正常态件不再被剔除出批，逐文件走强制导出管线；
-/// untracked 件维持「无真值 → 降级 relay → 锁定/失败不动手」双路径。
+/// 批量 force 模式：逐文件走单文件管线（git 通道 git show 真值 + rust
+/// 直写，不依赖 python）；untracked 件维持「无真值 → 降级 relay →
+/// 锁定/失败不动手」双路径。
 #[test]
 fn repair_batch_force_exports_git_normal_state() {
     let tmp = ScratchDir::new("force-batch");
@@ -217,7 +212,7 @@ fn repair_batch_force_exports_git_normal_state() {
     let tracked = repo.join("tracked.bin");
     let untracked = repo.join("untracked.bin");
 
-    // tracked & clean 密文态：批量豁免对象 = force 模式的主目标
+    // tracked & clean 密文态：git 通道批修的主目标
     fs::write(&tracked, fake_cipher(0xCC)).unwrap();
     git(&repo, &["update-index", "--assume-unchanged", "tracked.bin"]);
 
@@ -242,10 +237,10 @@ fn repair_batch_force_exports_git_normal_state() {
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
 
-    // tracked & clean 进批并被导出（豁免计数应为 0）
+    // tracked & clean 进批并被导出
     assert!(
         stdout.contains("修复 1"),
-        "tracked & clean 应被 force 导出而非豁免剔除: {stdout}"
+        "tracked & clean 应被 git 真值导出: {stdout}"
     );
     assert_eq!(fs::read(&tracked).unwrap(), TRUTH_V1, "磁盘应为 HEAD 真值明文");
     assert_eq!(bak_count(&repo), 1, "force 导出应保留备份");
@@ -289,12 +284,11 @@ fn repair_single_untracked_falls_to_relay_guard() {
 }
 
 #[test]
-fn repair_batch_git_exempt_and_head_guard() {
+fn repair_batch_git_channel_and_head_guard() {
     let tmp = ScratchDir::new("batch");
     let repo = make_repo(tmp.path());
     let tracked = repo.join("tracked.bin");
     let untracked = repo.join("untracked.bin");
-    let before_tracked = fs::read(&tracked).unwrap();
     let before_untracked = fs::read(&untracked).unwrap();
 
     // 构造扫描报告：两个密文实锤，classify 通道均为 git_show（仓库内文件）
@@ -318,13 +312,13 @@ fn repair_batch_git_exempt_and_head_guard() {
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
 
-    // tracked & clean 被批量豁免（不进批次、不产生 bak）
-    assert!(
-        stdout.contains("git 正常态豁免 1"),
-        "批量应豁免 tracked & clean 件: {stdout}"
-    );
+    // tracked & clean（磁盘 TRUTH_V1 头明文）被幂等跳过不转写；
     // untracked 进入批次但不可修复：python 读被 DLP 拒 → 锁定，
     // 或读到假密文字节 → 验头护栏 → 失败。两条路径都不动手。
+    assert!(
+        stdout.contains("已明文跳过 1"),
+        "tracked & clean 明文态应被幂等跳过: {stdout}"
+    );
     assert!(
         stdout.contains("修复 0"),
         "untracked 假件不应被修复: {stdout}"
@@ -338,7 +332,11 @@ fn repair_batch_git_exempt_and_head_guard() {
         "锁定=0 / 失败=1，均合法: {:?}",
         out.status.code()
     );
-    assert_eq!(fs::read(&tracked).unwrap(), before_tracked, "豁免件不应被改写");
+    assert_eq!(
+        fs::read(&tracked).unwrap(),
+        TRUTH_V1,
+        "已明文件不应被改写"
+    );
     assert_eq!(fs::read(&untracked).unwrap(), before_untracked, "失败件不应被改写");
     assert_eq!(bak_count(&repo), 0, "全批不应产生备份");
 }

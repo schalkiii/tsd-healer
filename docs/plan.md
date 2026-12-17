@@ -114,6 +114,8 @@ L3 只处理极少数文件。L1/L2 是纯只读、零分配的热路径，Rust 
 - [x] git 正常态豁免（用户决策 2026-11-26）：tracked & clean 的密文不修
       （git 自读正常，磁盘密文是受信 git 写出常态），RepairOutcome 新增
       GitNormalState
+      【v1.4.0（2026-12-17）用户决策反转：豁免废除，tracked & clean
+      密文全部进修复通道——磁盘明文可读性优先；GitNormalState 枚举删除】
 - [x] scope 排除密文备份目录（cipher-bak-* 命名，防备份件计入待修目标）
 - [x] 自动化调度：注册 WorkBuddy automation 周期扫描（见 plan 尾部验收记录）
 

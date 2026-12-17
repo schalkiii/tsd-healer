@@ -249,7 +249,6 @@ pub fn run(
             println!("[repair] 开始修复 {} 个密文文件 …", targets.len());
             let mut repaired = 0usize;
             let mut failed = 0usize;
-            let mut git_exempt = 0usize;
             let mut repaired_paths: Vec<String> = Vec::new();
             for f in &targets {
                 let p = PathBuf::from(&f.path);
@@ -260,9 +259,6 @@ pub fn run(
                         repaired += 1;
                         repaired_paths.push(f.path.clone());
                     }
-                    crate::repair::RepairOutcome::GitNormalState => {
-                        git_exempt += 1; // git 自读正常，豁免不修
-                    }
                     crate::repair::RepairOutcome::Unsupported => {} // P3 通道跳过不计失败
                     _ => {
                         failed += 1;
@@ -271,8 +267,8 @@ pub fn run(
                 }
             }
             println!(
-                "[repair] 完成：修复 {} / 豁免(git正常态) {} / 失败 {}",
-                repaired, git_exempt, failed
+                "[repair] 完成：修复 {} / 失败 {}",
+                repaired, failed
             );
 
             // 延迟复验（只查修复成功的；失败的文件未动，非回加密）
@@ -296,7 +292,7 @@ pub fn run(
                     eprintln!("[repair] ⚠ {bad} 个文件疑似被回加密，需人工检查");
                 }
             }
-            repair_stats = Some((repaired, failed + git_exempt));
+            repair_stats = Some((repaired, failed));
         }
     }
 
@@ -324,8 +320,8 @@ pub fn run(
     };
 
     report.print_console_summary();
-    if let Some((repaired, other)) = repair_stats {
-        println!("  修复统计     : 成功 {repaired} / 豁免+失败 {other}");
+    if let Some((repaired, failed)) = repair_stats {
+        println!("  修复统计     : 成功 {repaired} / 失败 {failed}");
     }
     match report.write_json(report_path) {
         Ok(_) => println!("\nJSON 报告: {}", report_path.display()),
